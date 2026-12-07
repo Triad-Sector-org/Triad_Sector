@@ -1,4 +1,7 @@
 using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using Content.Server._NF.Bank;
 using Content.Server._Triad.ContrabandPermit;
 using Content.Server.Administration.Logs;
@@ -21,6 +24,8 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Item;
 using Content.Shared.Labels.Components;
 using Content.Shared.Labels.EntitySystems;
+using Content.Shared.Popups; // triad large warning popup on aborted deposits
+using Content.Shared.Stacks; // triad deposit box diagnostics
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Timing;
@@ -55,6 +60,8 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     [Dependency] private UseDelaySystem _useDelay = default!;
     [Dependency] private ContrabandPermitSystem _contrabandPermit = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedItemSystem _item = default!; // triad deposit box diagnostics
+    [Dependency] private IComponentFactory _componentFactory = default!; // triad deposit box diagnostics
 
     [Dependency] private EntityQuery<StorageComponent> _storageQuery;
     [Dependency] private EntityQuery<ContainerManagerComponent> _containerManagerQuery;
@@ -387,22 +394,46 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     {
         var entityDataList = new List<string>();
         var saveFailed = false;
+        var failedSaves = 0; // triad deposit box diagnostics
+        var itemIndex = 0; // triad deposit box diagnostics
+        var totalItems = storageComp.StoredItems.Count; // triad deposit box diagnostics
+        var problemItems = new List<EntityUid>(); // triad: items that cannot be saved, ejected if the deposit aborts
 
         Log.Info($"DepositBoxAsync: Box has {storageComp.Container.ContainedEntities.Count} items");
+
+        // triad start: the loop below only walks StoredItems (items with a grid slot). Anything sitting in the
+        // container without a grid slot would never be serialized, and the box is deleted afterwards.
+        foreach (var contained in storageComp.Container.ContainedEntities)
+        {
+            if (storageComp.StoredItems.ContainsKey(contained))
+                continue;
+
+            saveFailed = true;
+            failedSaves++;
+            problemItems.Add(contained);
+            AlertItemLoss(player, boxComp.BoxId, contained,
+                "deposit: item is inside the box container but has no grid slot (StoredItems) so it cannot be saved; deposit aborted and item ejected",
+                DescribeStorage(boxEntity, storageComp));
+        }
+        // triad end
 
         // Serialize each item in the box - store prototype + component data
         foreach (var (item, location) in storageComp.StoredItems)
         {
+            itemIndex++;
             try
             {
-                Log.Info($"Serializing item: {ToPrettyString(item)}");
+                Log.Info($"Serializing item {itemIndex}/{totalItems}: {ToPrettyString(item)}");
                 var locationComp = EnsureComp<ItemStorageLocationComponent>(item);
                 locationComp.ItemLocation = location;
                 using var writer = new StringWriter();
                 if (!_loader.TrySaveEntity(item, writer))
                 {
                     saveFailed = true;
-                    AlertItemLoss(player, boxComp.BoxId, item, "deposit: TrySaveEntity returned false");
+                    failedSaves++;
+                    problemItems.Add(item);
+                    AlertItemLoss(player, boxComp.BoxId, item, "deposit: TrySaveEntity returned false",
+                        $"item {itemIndex}/{totalItems} at slot {FormatLocation(location)}; {DescribeStorage(boxEntity, storageComp)}");
                     continue;
                 }
                 entityDataList.Add(writer.ToString());
@@ -410,7 +441,11 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             catch (Exception ex)
             {
                 saveFailed = true;
-                AlertItemLoss(player, boxComp.BoxId, item, $"deposit: serialization threw {ex.GetType().Name}");
+                failedSaves++;
+                problemItems.Add(item);
+                AlertItemLoss(player, boxComp.BoxId, item,
+                    $"deposit: serialization threw {ex.GetType().Name}: {Truncate(ex.Message, 200)}",
+                    $"item {itemIndex}/{totalItems} at slot {FormatLocation(location)}; {DescribeStorage(boxEntity, storageComp)}");
                 Log.Error($"Failed to serialize item {ToPrettyString(item)} in safety deposit box: {ex}");
             }
         }
@@ -418,7 +453,14 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Abort rather than delete the box with items that were never saved.
         if (saveFailed)
         {
-            ConsolePopup(player, "Error: some items could not be saved. The box was not deposited. Contact an admin.");
+            // triad: read the names before ejecting so the warning can say exactly which items were the problem
+            var problemNames = problemItems.Select(p => Identity.Name(p, EntityManager)).ToList();
+            EjectUnsavedItems(consoleUid, storageComp, problemItems);
+
+            _adminLogger.Add(LogType.Action, LogImpact.Medium,
+                $"{ToPrettyString(player):actor} safety deposit box {boxComp.BoxId} deposit aborted: {failedSaves} item(s) could not be saved and were ejected from the box: {string.Join(", ", problemNames)}");
+            ConsoleWarningPopup(player,
+                $"WARNING: DEPOSIT ABORTED! These items could not be saved and were dumped out of the box: {string.Join(", ", problemNames)}. Nothing was deposited. Tell an admin.");
             PlayDenySound(consoleUid, component);
             return;
         }
@@ -452,7 +494,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         PlayConfirmSound(consoleUid, component);
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(player):actor} deposited safety deposit box {boxComp.BoxId} with {storageComp.Container.ContainedEntities.Count} items");
+            $"{ToPrettyString(player):actor} deposited safety deposit box {boxComp.BoxId} with {entityDataList.Count} items saved ({storageComp.Container.ContainedEntities.Count} in the box container)");
 
         UpdateUI(consoleUid, component, player);
     }
@@ -771,21 +813,38 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         }
 
         // Deserialize and spawn items into the box
+        // triad: counters feed the summary admin log at the end of the withdraw
+        var restoredCount = 0;
+        var relocatedCount = 0;
+        var droppedCount = 0;
+        var failedToLoadCount = 0;
+        var dbItemIndex = 0;
+        var failedLoadLabels = new List<string>(); // triad: shown to the player in the warning popup
+        var droppedItemNames = new List<string>(); // triad: shown to the player in the warning popup
+
         if (_storageQuery.TryComp(boxEntity, out var storageComp))
         {
             foreach (var itemData in box.Items)
             {
+                dbItemIndex++;
+                EntityUid? loadedItem = null; // triad: lets the catch block report the item if the failure came after loading
                 try
                 {
                     using var reader = new StringReader(itemData.EntityData);
                     if (!_loader.TryLoadEntity(reader, "safety deposit box", out var entity))
                     {
-                        AlertItemLoss(player, boxId, null, "withdraw: TryLoadEntity failed (item data could not be loaded)");
+                        failedToLoadCount++;
+                        failedLoadLabels.Add(StoredItemLabel(itemData, dbItemIndex));
+                        // triad: this raw data is about to be cleared from the database, so keep a copy in the server log.
+                        Log.Error($"Safety deposit box {boxId}: item {dbItemIndex}/{box.Items.Count} could not be loaded. Raw item data:\n{itemData.EntityData}");
+                        AlertItemLoss(player, boxId, null, "withdraw: TryLoadEntity failed (item data could not be loaded)",
+                            $"{DescribeStoredItemData(itemData, dbItemIndex, box.Items.Count)}; {DescribeStorage(boxEntity, storageComp)}");
 
                         continue;
                     }
 
                     var itemEntity = entity.Value.Owner;
+                    loadedItem = itemEntity;
                     // Mark item as having been stored in a deposit box
                     EnsureComp<SafetyDepositStoredComponent>(itemEntity);
                     TryComp<ItemComponent>(itemEntity, out var entityComp);
@@ -794,39 +853,93 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
                     RecursiveItemInitialization(player, itemEntity); // Triad
 
-                    if (TryComp<ItemStorageLocationComponent>(itemEntity, out var locationComp)
-                        && _storage.InsertAt(storage, insertEnt, locationComp.ItemLocation, out _, playSound: false))
+                    // triad: remember the slot the item was saved in so failures can report it
+                    ItemStorageLocation? savedLocation = null;
+                    if (TryComp<ItemStorageLocationComponent>(itemEntity, out var locationComp))
                     {
-                        continue;
+                        savedLocation = locationComp.ItemLocation;
+
+                        if (_storage.InsertAt(storage, insertEnt, locationComp.ItemLocation, out _, playSound: false))
+                        {
+                            restoredCount++;
+                            continue;
+                        }
                     }
+
+                    // triad: the saved slot did not work (or there was none). Work out why now, before the fallback
+                    // insert below changes the state, so the log can say whether it was out of bounds, occupied, etc.
+                    var placementDiagnosis = DescribePlacementFailure(boxEntity, storageComp, itemEntity, savedLocation);
 
                     // Insert into storage
                     // If it can't be inserted into storage, drop it
                     if (!_storage.Insert(boxEntity, itemEntity, out _, storageComp: storageComp, playSound: false))
                     {
+                        droppedCount++;
+                        droppedItemNames.Add(Identity.Name(itemEntity, EntityManager));
                         var targetCoords = boxEntity.ToCoordinates();
                         _transform.SetCoordinates(itemEntity, targetCoords);
-                        AlertItemLoss(player, boxId, itemEntity, "withdraw: no storage space, item dropped on the floor");
+                        AlertItemLoss(player, boxId, itemEntity, "withdraw: no storage space, item dropped on the floor",
+                            $"db item {dbItemIndex}/{box.Items.Count}; {placementDiagnosis}");
                     }
                     // Storage's OnEntInserted force-removes the item when no grid space is free while Insert still
                     // returns true, so verify the item is really still inside the box.
                     else if (!_container.TryGetContainingContainer((itemEntity, null, null), out var held)
                              || held.Owner != boxEntity)
                     {
-                        AlertItemLoss(player, boxId, itemEntity, "withdraw: item was ejected from the box (no free slot)");
+                        droppedCount++;
+                        droppedItemNames.Add(Identity.Name(itemEntity, EntityManager));
+                        AlertItemLoss(player, boxId, itemEntity, "withdraw: item was ejected from the box (no free slot)",
+                            $"db item {dbItemIndex}/{box.Items.Count}; {placementDiagnosis}");
+                    }
+                    else
+                    {
+                        restoredCount++;
+
+                        // triad: not a loss, but the item did not come back where it was deposited. Record it so
+                        // slot problems (like items landing in the wrong spot) can be spotted.
+                        if (savedLocation is { } saved
+                            && storageComp.StoredItems.TryGetValue(itemEntity, out var actual)
+                            && (actual.Position != saved.Position || actual.Direction != saved.Direction))
+                        {
+                            relocatedCount++;
+                            var relocationText =
+                                $"saved slot {FormatLocation(saved)} could not be used, item placed at {FormatLocation(actual)} instead";
+                            Log.Warning($"Safety deposit box {boxId}: {relocationText}. {DescribeItem(itemEntity, verbose: false)}; {placementDiagnosis}");
+                            _adminLogger.Add(LogType.Action, LogImpact.Low,
+                                $"{ToPrettyString(player):actor} safety deposit box {boxId} item restored to a different slot: {relocationText}. {Truncate(DescribeItem(itemEntity, verbose: false), MaxDetailChars)} | {Truncate(placementDiagnosis, MaxDetailChars)}");
+                        }
                     }
 
                 }
                 catch (Exception ex)
                 {
-                    AlertItemLoss(player, boxId, null, $"withdraw: exception {ex.GetType().Name}");
+                    failedToLoadCount++;
+                    failedLoadLabels.Add(loadedItem is { } failedItem && Exists(failedItem)
+                        ? Identity.Name(failedItem, EntityManager)
+                        : StoredItemLabel(itemData, dbItemIndex));
+                    AlertItemLoss(player, boxId, loadedItem,
+                        $"withdraw: exception {ex.GetType().Name}: {Truncate(ex.Message, 200)}",
+                        DescribeStoredItemData(itemData, dbItemIndex, box.Items.Count));
                     Log.Error($"Failed to deserialize item from safety deposit box {boxId}: {ex}");
+                    Log.Error($"Safety deposit box {boxId}: item {dbItemIndex}/{box.Items.Count} raw item data:\n{itemData.EntityData}");
                 }
             }
         }
         else
         {
             Log.Error($"Box entity {boxEntity} has no StorageComponent!");
+
+            // triad: with no storage nothing can be restored, yet the database rows are cleared below. Report every
+            // item and keep its raw data in the server log.
+            foreach (var itemData in box.Items)
+            {
+                dbItemIndex++;
+                failedToLoadCount++;
+                failedLoadLabels.Add(StoredItemLabel(itemData, dbItemIndex));
+                Log.Error($"Safety deposit box {boxId}: item {dbItemIndex}/{box.Items.Count} was never restored (box has no storage). Raw item data:\n{itemData.EntityData}");
+                AlertItemLoss(player, boxId, null, "withdraw: box entity has no StorageComponent, item was never restored",
+                    $"{DescribeStoredItemData(itemData, dbItemIndex, box.Items.Count)}; box entity {ToPrettyString(boxEntity)} proto {box.ProtoId}");
+            }
         }
 
         // Clear items from database
@@ -838,11 +951,38 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             _transform.SetLocalRotation(boxEntity, Angle.Zero);
         }
 
-        ConsolePopup(player, "Safety deposit box retrieved.");
-        PlayConfirmSound(consoleUid, component);
+        // triad: if anything was lost or dropped, replace the normal success message with a large red warning
+        var hadProblems = failedLoadLabels.Count > 0 || droppedItemNames.Count > 0;
+        if (hadProblems)
+        {
+            var warning = "WARNING: BOX RETRIEVED WITH PROBLEMS!";
+            if (failedLoadLabels.Count > 0)
+                warning += $" These items could not be loaded from storage: {JoinLimited(failedLoadLabels)}.";
+            if (droppedItemNames.Count > 0)
+                warning += $" These items did not fit and were dropped on the floor: {JoinLimited(droppedItemNames)}.";
+            warning += " Tell an admin.";
+
+            ConsoleWarningPopup(player, warning);
+            PlayDenySound(consoleUid, component);
+        }
+        else
+        {
+            ConsolePopup(player, "Safety deposit box retrieved.");
+            PlayConfirmSound(consoleUid, component);
+        }
+
+        // triad: one summary line with the box context and every problem item, so a single log entry tells the story
+        var problemText = string.Empty;
+        if (hadProblems)
+        {
+            var failedText = failedLoadLabels.Count > 0 ? string.Join(", ", failedLoadLabels) : "none";
+            var droppedText = droppedItemNames.Count > 0 ? string.Join(", ", droppedItemNames) : "none";
+            problemText = $". Failed to load: {failedText}. Dropped or ejected: {droppedText}";
+            Log.Warning($"Safety deposit box {boxId} withdrawn by {ToPrettyString(player)} with problems{problemText}");
+        }
 
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(player):actor} withdrew safety deposit box {boxId} with {box.Items.Count} items");
+            $"{ToPrettyString(player):actor} withdrew safety deposit box {boxId} (proto {box.ProtoId}, owner {box.OwnerName}, round {_gameTicker.RoundId}) with {box.Items.Count} items in the database: {restoredCount} restored ({relocatedCount} in a different slot than saved), {droppedCount} dropped or ejected, {failedToLoadCount} failed{problemText}");
 
         UpdateUI(consoleUid, component, player);
     }
@@ -851,12 +991,336 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     /// Raises an Extreme-impact admin log (shown as an admin alert) when a safety deposit box item is lost,
     /// dropped or fails to save/load. THIS ERROR SHOULD NOT BE RAISED FOR NORMAL BEHAVIOR, ONLY FOR UNEXPECTED FAILURES. It is expected that some items may be dropped if the box is full or the item cannot be inserted into storage.
     /// </summary>
-    private void AlertItemLoss(EntityUid player, Guid? boxId, EntityUid? item, string reason)
+    private void AlertItemLoss(EntityUid player, Guid? boxId, EntityUid? item, string reason, string? details = null)
     {
-        var itemText = item is { } i && Exists(i) ? ToPrettyString(i) : "unknown item";
+        // Full description for the admin log and server log. The chat alert only gets a short label so it stays readable.
+        var itemText = DescribeItem(item);
+        var detailText = string.IsNullOrEmpty(details) ? string.Empty : $" | {Truncate(details, MaxDetailChars)}";
+
+        var shortItemText = item is { } i && Exists(i)
+            ? DescribeItem(item, verbose: false)
+            : details != null ? Truncate(details, MaxAlertDetailChars) : "unknown item";
+
+        // Server log gets the untruncated details.
+        var fullDetailText = string.IsNullOrEmpty(details) ? string.Empty : $" | {details}";
+        Log.Warning($"Safety deposit box item fault: player {ToPrettyString(player)}, box {boxId}, {itemText} - {reason}{fullDetailText}");
+
         _adminLogger.Add(LogType.Action, LogImpact.Medium,
-            $"SAFETY DEPOSIT BOX ITEM LOSS. System error: {ToPrettyString(player):actor}, box {boxId}, {itemText} - {reason}");
-        _chat.SendAdminAlert(player, $"Safety deposit box item fault detected. Check admin logs: box {boxId}, {itemText} - {reason}");
+            $"SAFETY DEPOSIT BOX ITEM LOSS. System error: {ToPrettyString(player):actor}, box {boxId}, {Truncate(itemText, MaxDetailChars)} - {reason}{detailText}");
+        _chat.SendAdminAlert(player, $"Safety deposit box item fault detected. Check admin logs: box {boxId}, {shortItemText} - {reason}");
+    }
+
+    // Matches `- proto: Foo` entries in a serialized entity file. Used to read prototype ids out of stored item data.
+    private static readonly Regex StoredProtoRegex = new(
+        @"^\s*-\s*proto:\s*""?(?<id>[^""\r\n]*?)""?\s*$",
+        RegexOptions.Multiline | RegexOptions.Compiled);
+
+    // Matches `- type: Foo` entries (component declarations) in a serialized entity file.
+    private static readonly Regex StoredComponentTypeRegex = new(
+        @"^\s*-\s*type:\s*(?<name>[A-Za-z0-9_]+)\s*$",
+        RegexOptions.Multiline | RegexOptions.Compiled);
+
+    // Cap on how much detail goes into one admin log entry, and into the chat admin alert.
+    private const int MaxDetailChars = 1500;
+    private const int MaxAlertDetailChars = 250;
+
+    private static string Truncate(string text, int maxChars)
+    {
+        return text.Length <= maxChars ? text : text[..maxChars] + "...";
+    }
+
+    /// <summary>
+    /// Joins names for a player-facing warning, cutting long lists short so the popup stays readable.
+    /// </summary>
+    private static string JoinLimited(IReadOnlyList<string> names, int max = 6)
+    {
+        if (names.Count <= max)
+            return string.Join(", ", names);
+
+        return $"{string.Join(", ", names.Take(max))} and {names.Count - max} more";
+    }
+
+    /// <summary>
+    /// Reads the distinct prototype ids out of serialized entity data (the item plus anything nested inside it).
+    /// </summary>
+    private static List<string> GetStoredProtoIds(string yaml)
+    {
+        var protoIds = new List<string>();
+        foreach (Match match in StoredProtoRegex.Matches(yaml))
+        {
+            var id = match.Groups["id"].Value.Trim();
+            if (id.Length > 0 && !protoIds.Contains(id))
+                protoIds.Add(id);
+        }
+
+        return protoIds;
+    }
+
+    /// <summary>
+    /// Short label for a stored row that could not be loaded, for the player-facing warning. Prefers prototypes that
+    /// no longer exist, since those are the likely culprit.
+    /// </summary>
+    private string StoredItemLabel(WayfarerSafetyDepositBoxItem row, int index)
+    {
+        try
+        {
+            var protoIds = GetStoredProtoIds(row.EntityData ?? string.Empty);
+            if (protoIds.Count == 0)
+                return $"unreadable item #{index}";
+
+            var missing = protoIds.Where(p => !_prototypeManager.HasIndex<EntityPrototype>(p)).ToList();
+            if (missing.Count > 0)
+                return $"{string.Join("/", missing.Take(3))} (prototype no longer exists)";
+
+            return string.Join("/", protoIds.Take(3));
+        }
+        catch (Exception)
+        {
+            return $"item #{index}";
+        }
+    }
+
+    private static string FormatLocation(ItemStorageLocation location)
+    {
+        return $"({location.Position.X},{location.Position.Y}) facing {location.Direction}";
+    }
+
+    private static string FormatShape(IReadOnlyList<Box2i> shape)
+    {
+        var parts = new List<string>(shape.Count);
+        foreach (var box in shape)
+        {
+            parts.Add($"({box.Left},{box.Bottom})-({box.Right},{box.Top})");
+        }
+
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>
+    /// Describes a live item entity for the deposit box logs. Never throws: logging must not break a deposit or withdraw.
+    /// With <paramref name="verbose"/> false only the entity, prototype and name are included.
+    /// </summary>
+    private string DescribeItem(EntityUid? item, bool verbose = true)
+    {
+        if (item is not { } uid || !Exists(uid))
+            return "unknown item";
+
+        try
+        {
+            var meta = MetaData(uid);
+            var sb = new StringBuilder();
+            sb.Append($"{ToPrettyString(uid)} [proto {meta.EntityPrototype?.ID ?? "none"}, name \"{meta.EntityName}\"");
+
+            if (!verbose)
+            {
+                sb.Append(']');
+                return sb.ToString();
+            }
+
+            if (TryComp<ItemComponent>(uid, out var itemComp))
+                sb.Append($", size {itemComp.Size}, shape {FormatShape(_item.GetItemShape((uid, itemComp)))}");
+            else
+                sb.Append(", no ItemComponent");
+
+            if (TryComp<StackComponent>(uid, out var stack))
+                sb.Append($", stack {stack.StackTypeId} x{stack.Count}");
+
+            if (TryComp<ItemStorageLocationComponent>(uid, out var locationComp))
+                sb.Append($", saved slot {FormatLocation(locationComp.ItemLocation)}");
+
+            if (HasComp<SafetyDepositStoredComponent>(uid))
+                sb.Append(", previously deposited");
+
+            if (Transform(uid).Anchored)
+                sb.Append(", anchored");
+
+            if (_container.TryGetContainingContainer((uid, null, null), out var holder))
+                sb.Append($", in container {holder.ID} of {ToPrettyString(holder.Owner)}");
+
+            var contents = DescribeContents(uid);
+            if (contents != null)
+                sb.Append($", contents {contents}");
+
+            sb.Append($", components {DescribeComponents(uid)}]");
+            return sb.ToString();
+        }
+        catch (Exception ex)
+        {
+            return $"{ToPrettyString(uid)} (could not describe item: {ex.GetType().Name})";
+        }
+    }
+
+    /// <summary>
+    /// Lists what is inside an item's containers (bags, boxes, magazines), or null if it holds nothing.
+    /// </summary>
+    private string? DescribeContents(EntityUid item)
+    {
+        if (!_containerManagerQuery.TryComp(item, out var manager))
+            return null;
+
+        var total = 0;
+        var names = new List<string>();
+        foreach (var container in manager.Containers.Values)
+        {
+            foreach (var contained in container.ContainedEntities)
+            {
+                total++;
+                if (names.Count < 8)
+                    names.Add($"{MetaData(contained).EntityPrototype?.ID ?? "none"} in {container.ID}");
+            }
+        }
+
+        if (total == 0)
+            return null;
+
+        return $"{total}: {string.Join(", ", names)}{(total > names.Count ? ", ..." : string.Empty)}";
+    }
+
+    private string DescribeComponents(EntityUid uid)
+    {
+        var names = new List<string>();
+        foreach (var comp in EntityManager.GetComponents(uid))
+        {
+            names.Add(_componentFactory.GetComponentName(comp.GetType()));
+        }
+
+        return $"{names.Count}: {string.Join(", ", names)}";
+    }
+
+    /// <summary>
+    /// Describes a deposit box's storage grid and how full it is.
+    /// </summary>
+    private string DescribeStorage(EntityUid box, StorageComponent storage)
+    {
+        try
+        {
+            var bounds = storage.Grid.GetBoundingBox();
+            var maxItemSize = _storage.GetMaxItemSize((box, storage));
+            return $"box entity {ToPrettyString(box)} [proto {MetaData(box).EntityPrototype?.ID ?? "none"}, " +
+                   $"grid ({bounds.Left},{bounds.Bottom})-({bounds.Right},{bounds.Top}) in {storage.Grid.Count} region(s), " +
+                   $"{storage.Container.ContainedEntities.Count} in container, {storage.StoredItems.Count} with a grid slot, " +
+                   $"max item size {maxItemSize.ID}]";
+        }
+        catch (Exception ex)
+        {
+            return $"box entity {ToPrettyString(box)} (could not describe storage: {ex.GetType().Name})";
+        }
+    }
+
+    /// <summary>
+    /// Explains why an item could not be put back where it was saved: whether the saved slot is inside the grid,
+    /// whether the item fits there, whether storage would accept it at all and where the first free slot is.
+    /// Call this BEFORE any fallback insert so the answers reflect the state that caused the failure.
+    /// </summary>
+    private string DescribePlacementFailure(EntityUid box, StorageComponent storage, EntityUid item, ItemStorageLocation? savedLocation)
+    {
+        try
+        {
+            var sb = new StringBuilder();
+            sb.Append(DescribeStorage(box, storage));
+
+            if (!TryComp<ItemComponent>(item, out var itemComp))
+            {
+                sb.Append("; item has no ItemComponent so it cannot be placed on a storage grid");
+                return sb.ToString();
+            }
+
+            Entity<ItemComponent?> itemEnt = (item, itemComp);
+            Entity<StorageComponent?> storageEnt = (box, storage);
+
+            if (savedLocation is { } saved)
+            {
+                var inBounds = storage.Grid.GetBoundingBox().Contains(saved.Position);
+                var fits = _storage.ItemFitsInGridLocation(itemEnt, storageEnt, saved);
+                sb.Append($"; saved slot {FormatLocation(saved)}: inside grid bounds {inBounds}, free for this item {fits}");
+            }
+            else
+            {
+                sb.Append("; item had no saved slot");
+            }
+
+            sb.Append(_storage.CanInsert(box, item, out var reason, storage, itemComp)
+                ? "; storage would accept the item"
+                : $"; storage rejects the item ({reason ?? "no reason given"})");
+
+            sb.Append(_storage.TryGetAvailableGridSpace(storageEnt, itemEnt, out var freeSlot)
+                ? $"; first free slot {FormatLocation(freeSlot.Value)}"
+                : "; no free slot for this item");
+
+            return sb.ToString();
+        }
+        catch (Exception ex)
+        {
+            return $"could not diagnose placement failure: {ex.GetType().Name}";
+        }
+    }
+
+    /// <summary>
+    /// Describes a stored database row when no live entity exists (the data failed to load). Reads the prototype ids,
+    /// component types and saved slot straight from the serialized data, and flags prototypes or components that no
+    /// longer exist, which is the usual reason old saved data stops loading.
+    /// </summary>
+    private string DescribeStoredItemData(WayfarerSafetyDepositBoxItem row, int index, int total)
+    {
+        try
+        {
+            var yaml = row.EntityData ?? string.Empty;
+            var sb = new StringBuilder();
+            sb.Append($"db item {index}/{total} (row id {row.Id}, deposited {row.DepositDate:u}, {yaml.Length} chars of data)");
+
+            if (yaml.Length == 0)
+            {
+                sb.Append("; item data is empty");
+                return sb.ToString();
+            }
+
+            var protoIds = GetStoredProtoIds(yaml);
+
+            if (protoIds.Count == 0)
+            {
+                sb.Append("; no prototype ids found in the data (malformed?)");
+            }
+            else
+            {
+                var missing = protoIds.Where(p => !_prototypeManager.HasIndex<EntityPrototype>(p)).ToList();
+                if (missing.Count > 0)
+                    sb.Append($"; MISSING PROTOTYPES (renamed or removed?): {string.Join(", ", missing)}");
+
+                // The data holds the item plus anything nested inside it, so this is every prototype involved.
+                sb.Append($"; prototypes in data ({protoIds.Count}): {string.Join(", ", protoIds.Take(12))}{(protoIds.Count > 12 ? ", ..." : string.Empty)}");
+            }
+
+            var unknownComponents = new List<string>();
+            foreach (Match match in StoredComponentTypeRegex.Matches(yaml))
+            {
+                var name = match.Groups["name"].Value;
+                if (!unknownComponents.Contains(name) && !_componentFactory.TryGetRegistration(name, out _))
+                    unknownComponents.Add(name);
+            }
+
+            if (unknownComponents.Count > 0)
+                sb.Append($"; UNKNOWN COMPONENT TYPES (renamed or removed?): {string.Join(", ", unknownComponents)}");
+
+            var locationIndex = yaml.IndexOf("type: ItemStorageLocation", StringComparison.Ordinal);
+            if (locationIndex >= 0)
+            {
+                var end = yaml.IndexOf("- type:", locationIndex + 10, StringComparison.Ordinal);
+                var block = end > locationIndex
+                    ? yaml[locationIndex..end]
+                    : yaml[locationIndex..Math.Min(yaml.Length, locationIndex + 200)];
+                sb.Append($"; saved slot data: {Regex.Replace(block, @"\s+", " ").Trim()}");
+            }
+            else
+            {
+                sb.Append("; no ItemStorageLocation in the data (item has no saved slot)");
+            }
+
+            return sb.ToString();
+        }
+        catch (Exception ex)
+        {
+            return $"db item {index}/{total} (could not describe stored data: {ex.GetType().Name})";
+        }
     }
     // triad end
     private void OnSlotChanged(EntityUid uid, SafetyDepositConsoleComponent component, ContainerModifiedMessage args)
@@ -882,6 +1346,30 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     {
         _popup.PopupEntity(text, actor, actor);
     }
+
+    // triad start: large red warning popup, and ejecting items that cannot be saved
+    private void ConsoleWarningPopup(EntityUid actor, string text)
+    {
+        _popup.PopupEntity(text, actor, actor, PopupType.LargeCaution);
+    }
+
+    /// <summary>
+    /// Dumps items that cannot be saved out of the box and onto the floor at the console, so the player can see them
+    /// and try the deposit again without them.
+    /// </summary>
+    private void EjectUnsavedItems(EntityUid consoleUid, StorageComponent storageComp, List<EntityUid> items)
+    {
+        var coordinates = Transform(consoleUid).Coordinates;
+        foreach (var item in items)
+        {
+            if (!Exists(item))
+                continue;
+
+            if (!_container.Remove(item, storageComp.Container, destination: coordinates, force: true))
+                Log.Error($"Could not eject unsaveable item {ToPrettyString(item)} from its safety deposit box");
+        }
+    }
+    // triad end
 
     public bool HasActiveDepositBoxInWorld(EntityUid actor, out List<EntityUid> box)
     {
