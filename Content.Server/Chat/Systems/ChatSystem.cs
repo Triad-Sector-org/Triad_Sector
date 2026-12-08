@@ -842,13 +842,12 @@ public sealed partial class ChatSystem : SharedChatSystem
          * e.g. "@'s eyes widen" results in "[name]'s eyes widen" as opposed to
          * "[name] 's eyes widen"
          */
-        string message = FormattedMessage.RemoveMarkupOrThrow(action);
-        string meWrapMessage;
-        if (message.StartsWith("'")) {
+        var message = FormattedMessage.RemoveMarkupOrThrow(action);
+        var meWrapMessage = string.Empty;
+        if (message.StartsWith("'"))
             meWrapMessage = "chat-manager-entity-me-wrap-message-possessive";
-        } else {
+        else
             meWrapMessage = "chat-manager-entity-me-wrap-message";
-        }
 
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
         var wrappedMessage = Loc.GetString(meWrapMessage,
