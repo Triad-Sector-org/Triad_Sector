@@ -843,11 +843,10 @@ public sealed partial class ChatSystem : SharedChatSystem
          * "[name] 's eyes widen"
          */
         var message = FormattedMessage.RemoveMarkupOrThrow(action);
-        var meWrapMessage = string.Empty;
-        if (message.StartsWith("'"))
-            meWrapMessage = "chat-manager-entity-me-wrap-message-possessive";
-        else
-            meWrapMessage = "chat-manager-entity-me-wrap-message";
+        var meWrapMessage = message.StartsWith("'")
+            ? "chat-manager-entity-me-wrap-message-possessive"
+            : "chat-manager-entity-me-wrap-message"
+            ;
 
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
         var wrappedMessage = Loc.GetString(meWrapMessage,
