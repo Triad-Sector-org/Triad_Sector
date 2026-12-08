@@ -6524,7 +6524,9 @@ Entries:
 - author: GhostC10
   changes:
     - type: Add
-      message: Tweaked Contraband handling SOP for TDF. Added payout SOP and some extra SOP clarifications.
+      message: >-
+        Tweaked Contraband handling SOP for TDF. Added payout SOP and some extra
+        SOP clarifications.
     - type: Remove
       message: Removed drone core TCC payouts.
   id: 2761
@@ -6551,3 +6553,79 @@ Entries:
   id: 2763
   time: '2026-11-29T15:08:00.0000000+00:00'
   url: https://github.com/Triad-Sector/Triad_Sector/pull/830
+- author: Malfaltto
+  changes:
+    - type: Tweak
+      message: >-
+        Birdsong is now a different color, and the font size was slightly
+        reduced to be in line with others.
+  id: 2764
+  time: '2026-12-01T16:53:02.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/879
+- author: Skybailey-dev
+  changes:
+    - type: Fix
+      message: Edison loadouts now work properly.
+  id: 2765
+  time: '2026-12-01T21:31:36.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/881
+- author: TheRealMasterChief117
+  changes:
+    - type: Tweak
+      message: Medical trackers now send to shortband when on expedition planets.
+    - type: Fix
+      message: >-
+        Fixed suit sensors becoming permanently disabled when being EMP'd twice
+        in a short succession.
+  id: 2766
+  time: '2026-12-02T16:30:58.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/883
+- author: Malfaltto and NitrousHeart
+  changes:
+    - type: Add
+      message: >-
+        Added Caprine, the natural language of Ovinia! This can be disabled with
+        the "No Natural Language" trait.
+  id: 2767
+  time: '2026-12-02T16:44:35.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/876
+- author: Nox38
+  changes:
+    - type: Remove
+      message: Overwatch Radar Computer is now ship contraband.
+  id: 2768
+  time: '2026-12-02T20:51:22.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/884
+- author: Eillyrea
+  changes:
+    - type: Add
+      message: Added Citadel Auric, the new TDF station.
+    - type: Add
+      message: Added the TDF AI core, a new Citadel Auric job.
+    - type: Remove
+      message: Removed Auric Outpost
+    - type: Remove
+      message: My will to do mapping. Don't talk to me or my maps ever again
+  id: 2769
+  time: '2026-12-02T21:53:36.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/873
+- author: Eillyrea
+  changes:
+    - type: Fix
+      message: >-
+        CITADEL AURIC - AI now has fireteams, overwatch console exists, station
+        console exists, moved a firing battery so the Knight can undock, minor
+        tweaks to firing range, interrogation rooms have remote signalers.  A
+        few other minor things here and there.
+  id: 2770
+  time: '2026-12-06T00:30:14.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/889
+- author: Monarda-K
+  changes:
+    - type: Tweak
+      message: >-
+        Glass, Plasma, and Uranium Solar Panels have had their power output
+        increased (From 1500/2000/3000 to 2000/5000/8500 respectively).
+  id: 2771
+  time: '2026-12-06T05:37:47.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/871
