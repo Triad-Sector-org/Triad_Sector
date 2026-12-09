@@ -6629,3 +6629,19 @@ Entries:
   id: 2771
   time: '2026-12-06T05:37:47.0000000+00:00'
   url: https://github.com/Triad-Sector-org/Triad_Sector/pull/871
+- author: asterisksoda
+  changes:
+    - type: Tweak
+      message: Character names can now include quotation marks.
+  id: 2772
+  time: '2026-12-09T15:33:34.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/896
+- author: nathan736
+  changes:
+    - type: Fix
+      message: >-
+        mothership  consoles can now be recovered via SRD mechanics without
+        admin intervention 
+  id: 2773
+  time: '2026-12-09T15:34:27.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/892
