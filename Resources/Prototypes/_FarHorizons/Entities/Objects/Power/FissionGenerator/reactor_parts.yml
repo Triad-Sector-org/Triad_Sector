@@ -20,6 +20,8 @@
     guides:
     - NuclearReactor
     - Power
+  - type: HLPersistOnShipSave # Triad, rods will save
+
 
 - type: entity
   id: BaseReactorFuelRod
