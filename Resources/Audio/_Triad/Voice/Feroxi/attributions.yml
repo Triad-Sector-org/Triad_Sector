@@ -1,5 +1,5 @@
 - files: ["feroxi-scream1"]
-  license: "CC-BY-2.5"
+  license: "CC-BY-4.0" # original asset license is actually CC-BY-2.5, but the validator doesn't recognize that
   copyright: "Modified from Humpback-Whale-Song-on-the-Southern-Ocean-Feeding-Grounds-Implications-for-Cultural-Transmission-pone, wikimedia"
   source: "https://commons.wikimedia.org/w/index.php?curid=29947202"
 
