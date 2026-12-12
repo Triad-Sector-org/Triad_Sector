@@ -112,12 +112,13 @@
   - type: Clothing
     sprite: _Mono/Objects/Weapons/Guns/Battery/ui_dmr.rsi
   - type: Appearance
+  - type: GunRequiresWield # Triad start- made wielding required, removed wielding bonus, made it inherent. Reduced spread slightly.
   - type: GunWieldBonus
-    minAngle: -18
-    maxAngle: -20
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
-    minAngle: 18
-    maxAngle: 26
+    minAngle: 0
+    maxAngle: 12 # Triad end
     fireRate: .5
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg

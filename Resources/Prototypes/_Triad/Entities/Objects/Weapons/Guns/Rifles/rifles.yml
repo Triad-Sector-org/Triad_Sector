@@ -17,7 +17,13 @@
     slots:
     - Back
     - suitStorage
+  - type: GunRequiresWield
+  - type: GunWieldBonus
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
+    minAngle: 0.5
+    maxAngle: 25
     fireRate: 6
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/lmg.ogg
@@ -70,7 +76,13 @@
     sprite: _Triad/Objects/Weapons/Guns/Rifles/vigil.rsi
   - type: Clothing
     sprite: _Triad/Objects/Weapons/Guns/Rifles/vigil_inhands_32x.rsi
+  - type: GunRequiresWield
+  - type: GunWieldBonus
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
+    minAngle: 0
+    maxAngle: 8
     fireRate: 5
     cameraRecoilScalar: 0.5 # grip
     angleIncrease: 0.4
@@ -114,10 +126,13 @@
     sprite: _Triad/Objects/Weapons/Guns/Rifles/bishop_inhands_32x.rsi
   - type: Clothing
     sprite: _Triad/Objects/Weapons/Guns/Rifles/bishop_inhands_32x.rsi
+  - type: GunRequiresWield
   - type: GunWieldBonus
-    minAngle: -18
-    maxAngle: -39
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
+    minAngle: 0
+    maxAngle: 12
     projectileSpeed: 60 # Improved barrel
     availableModes:
     - Burst
@@ -125,10 +140,8 @@
     burstCooldown: 0.5
     burstFireRate: 8
     shotsPerBurst: 2
-    minAngle: 21
-    maxAngle: 48
     angleIncrease: 3
-    angleDecay: 1
+    angleDecay: 3
   - type: SpeedModifiedOnWield
     walkModifier: 0.65
     sprintModifier: 0.5
@@ -156,11 +169,11 @@
     soundRack:
       path: /Audio/Weapons/Guns/Cock/sf_rifle_cock.ogg
   - type: GunWieldBonus
-    minAngle: -27
-    maxAngle: -43
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
-    minAngle: 30
-    maxAngle: 48
+    minAngle: 0.5
+    maxAngle: 8
     angleIncrease: 2
     angleDecay: 5
     cameraRecoilScalar: 0.1

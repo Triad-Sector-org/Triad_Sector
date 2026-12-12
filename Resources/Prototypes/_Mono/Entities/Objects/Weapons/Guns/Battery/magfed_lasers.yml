@@ -71,13 +71,13 @@
   id: WeaponLRC21PPL
   description: A heavy pulsed plasma lance rifle. Eviscerates targets with ease.
   components:
-  - type: Wieldable
+  - type: GunRequiresWield # Triad start- modified to require wield and display stats without needing to be wielded. Improved spread.
   - type: GunWieldBonus
-    minAngle: -23
-    maxAngle: -62
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
-    minAngle: 23
-    maxAngle: 64
+    minAngle: 0
+    maxAngle: 0.5 # Triad end
     fireRate: 0.7
     selectedMode: SemiAuto
     availableModes:

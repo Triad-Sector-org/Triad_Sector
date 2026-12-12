@@ -20,12 +20,13 @@
     slots:
     - Back
     - suitStorage
+  - type: GunRequiresWield # Triad start- made wielding required, removed wielding bonus, made it inherent.
   - type: GunWieldBonus
-    minAngle: -27
-    maxAngle: -36
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
-    minAngle: 27
-    maxAngle: 39
+    minAngle: 0
+    maxAngle: 12 # Triad end
     fireRate: 2.25
     selectedMode: SemiAuto
     availableModes:
@@ -95,12 +96,10 @@
     slots:
     - Back
     - suitStorage
-  - type: GunWieldBonus
-    minAngle: -27
-    maxAngle: -36
+  - type: GunRequiresWield # Triad start- made wielding required, removed wielding bonus, made it inherent. Reduced spread slightly.
   - type: Gun
-    minAngle: 27
-    maxAngle: 39
+    minAngle: 0
+    maxAngle: 3
     fireRate: 2
     selectedMode: SemiAuto
     availableModes:
