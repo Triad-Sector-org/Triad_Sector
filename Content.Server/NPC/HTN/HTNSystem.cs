@@ -28,6 +28,7 @@ public sealed partial class HTNSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private NPCUtilitySystem _utility = default!;
+    [Dependency] private Content.Server._Triad.NPC.NPCDebugSystem _eclipseDebug = default!; // Triad (originally for Eclipse server)
     // Frontier
     [Dependency] private WorldControllerSystem _world = default!;
     [Dependency] private TransformSystem _transform = default!;
@@ -252,14 +253,24 @@ public sealed partial class HTNSystem : EntitySystem
                     var oldMtr = comp.Plan.BranchTraversalRecord;
                     var mtr = comp.PlanningJob.Result.BranchTraversalRecord;
 
-                    for (var i = 0; i < oldMtr.Count; i++)
+                    // Triad (originally for Eclipse server): The first differing branch decides, so a worse root branch can't win.
+                    // for (var i = 0; i < oldMtr.Count; i++)
+                    // {
+                    //     if (i < mtr.Count && oldMtr[i] > mtr[i])
+                    //     {
+                    //         newPlanBetter = true;
+                    //         break;
+                    //     }
+                    // }
+                    for (var i = 0; i < oldMtr.Count && i < mtr.Count; i++)
                     {
-                        if (i < mtr.Count && oldMtr[i] > mtr[i])
-                        {
-                            newPlanBetter = true;
-                            break;
-                        }
+                        if (oldMtr[i] == mtr[i])
+                            continue;
+
+                        newPlanBetter = mtr[i] < oldMtr[i];
+                        break;
                     }
+                    // End Triad
                 }
 
                 if (comp.Plan == null || newPlanBetter)
@@ -279,6 +290,8 @@ public sealed partial class HTNSystem : EntitySystem
                     {
                         StartupTask(comp.Plan.Tasks[comp.Plan.Index], comp.Blackboard, comp.Plan.Effects[comp.Plan.Index]);
                     }
+
+                    _eclipseDebug.ReportPlan(uid, comp); // Triad (originally for Eclipse server)
 
                     // Send debug info
                     foreach (var session in _subscribers)
@@ -312,7 +325,10 @@ public sealed partial class HTNSystem : EntitySystem
                 comp.PlanningToken = null;
             }
 
-            Update(comp, frameTime);
+            // Triad (originally for Eclipse server): uid for NPC debug
+            // Update(comp, frameTime);
+            Update(uid, comp, frameTime);
+            // End Triad
             count++;
             updates++;
         }
@@ -366,7 +382,10 @@ public sealed partial class HTNSystem : EntitySystem
         throw new NotImplementedException();
     }
 
-    private void Update(HTNComponent component, float frameTime)
+    // Triad (originally for Eclipse server): uid for NPC debug
+    // private void Update(HTNComponent component, float frameTime)
+    private void Update(EntityUid uid, HTNComponent component, float frameTime)
+    // End Triad
     {
         // If we're not planning then countdown to next one.
         if (component.PlanningJob == null)
@@ -416,6 +435,7 @@ public sealed partial class HTNSystem : EntitySystem
                 case HTNOperatorStatus.Continuing:
                     break;
                 case HTNOperatorStatus.Failed:
+                    _eclipseDebug.ReportTask(uid, currentTask, "failed"); // Triad (originally for Eclipse server)
                     ShutdownTask(currentOperator, blackboard, status);
                     ShutdownPlan(component);
                     break;
@@ -427,12 +447,14 @@ public sealed partial class HTNSystem : EntitySystem
                     // Plan finished!
                     if (component.Plan.Tasks.Count <= component.Plan.Index)
                     {
+                        _eclipseDebug.Report(uid, "plan finished"); // Triad (originally for Eclipse server)
                         ShutdownPlan(component);
                         break;
                     }
 
                     ConditionalShutdown(component.Plan, currentOperator, blackboard, HTNPlanState.TaskFinished);
                     StartupTask(component.Plan.Tasks[component.Plan.Index], component.Blackboard, component.Plan.Effects[component.Plan.Index]);
+                    _eclipseDebug.ReportTask(uid, component.Plan.CurrentTask, "started"); // Triad (originally for Eclipse server)
                     break;
                 default:
                     throw new InvalidOperationException();

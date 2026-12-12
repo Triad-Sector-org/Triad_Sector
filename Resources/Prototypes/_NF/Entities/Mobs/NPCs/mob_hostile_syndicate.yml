@@ -47,6 +47,33 @@
   - type: MovementSpeedModifier
     baseWalkSpeed : 4.5
     baseSprintSpeed : 4.5
+  # Triad (originally for Eclipse server): Faction IFF, spacing and accuracy
+  - type: FactionIFF
+  - type: NPCSpacing
+  - type: NPCAccuracy
+    preset: Trained
+  # End Eclipse
+  # Triad (originally for Eclipse server): Firing positions and HTN smoke tactics
+  - type: HTN
+    rootTask:
+       task: EclipseRangedHostileCompound
+    blackboard:
+      NavClimb: !type:Bool
+        false
+      NavInteract: !type:Bool
+        true
+      NavPry: !type:Bool
+        true
+      NavSmash: !type:Bool
+        true
+  # End Eclipse
+  # Triad (originally for Eclipse server): Combat states (cover, retreat, grenade dodging, pursuit)
+  - type: NPCBehaviourProfile
+  - type: NPCMemory
+  - type: NPCHearing
+  - type: NPCSuppression
+  - type: NPCDangerAwareness
+  # End Eclipse
 
 # Humans
 # Syndicate Captain, "armed" with AP Python
@@ -78,6 +105,22 @@
         path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/python_fire.ogg
         params:
           volume: 2.25
+    # Triad (originally for Eclipse server): Throwing flashbang
+    - type: NPCAbilities
+      abilities:
+      - id: Flashbang
+        minRange: 7
+        maxRange: 10
+        initialCooldown: 2
+        cooldown: 15
+        avoidAlliesRadius: 7
+        windup: 0.8
+        say: eclipse-npc-ability-flashbang
+        effect: !type:ThrowEntityEffect
+          proto: GrenadeFlashBang
+          prime: true
+          inaccuracy: 1
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalCaptainA
@@ -144,6 +187,21 @@
       availableModes:
       - SemiAuto
       soundGunshot: /Audio/Weapons/Guns/Gunshots/shotgun.ogg
+    # Triad (originally for Eclipse server): Throwing EMP grenade
+    - type: NPCAbilities
+      abilities:
+      - id: Emp
+        minRange: 3
+        maxRange: 9
+        initialCooldown: 2
+        cooldown: 15
+        windup: 0.8
+        say: eclipse-npc-ability-emp
+        effect: !type:ThrowEntityEffect
+          proto: EmpGrenade
+          prime: true
+          inaccuracy: 1
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalEngineerA
@@ -189,6 +247,32 @@
   description: Medical specialist. Knows how to treat patients humanely and how to treat prisoners inhumanely. Uses darts laced with harmful chemicals - impedrezene or chloral hydrate.
   categories: [ HideSpawnMenu ]
   components:
+    # Triad (originally for Eclipse server): Hybrid combat medic, heals friendly Syndicate.
+    - type: HTN
+      rootTask:
+         task: EclipseMedicHostileCompound
+      blackboard:
+        NavClimb: !type:Bool
+          false
+        NavInteract: !type:Bool
+          true
+        NavPry: !type:Bool
+          true
+        NavSmash: !type:Bool
+          true
+    - type: Medibot
+      treatments:
+        Alive:
+          reagent: Bicaridine
+          quantity: 12
+          minDamage: 0
+        Critical:
+          reagent: Epinephrine
+          quantity: 12
+    - type: NPCCombatMedic
+    - type: NPCBehaviourProfile
+      profile: Passive
+    # End Eclipse
     - type: Loadout
       prototypes:
         - SyndicateNavalMedicGearA
@@ -208,6 +292,38 @@
       - SemiAuto
       soundGunshot:
         collection: BulletMiss
+    # Triad (originally for Eclipse server): Throwing smoke grenade
+    - type: NPCAbilities
+      abilities:
+      - id: Smoke
+        htnOnly: true
+        cooldownGroup: Smoke
+        minRange: 3
+        maxRange: 8
+        initialCooldown: 2
+        cooldown: 15
+        windup: 0.8
+        say: eclipse-npc-ability-smoke
+        effect: !type:ThrowEntityEffect
+          proto: SmokeGrenade
+          prime: true
+          inaccuracy: 1
+      # Used by MercCombatCompound: smoke and fall back when hurt.
+      - id: SmokeRetreat
+        htnOnly: true
+        cooldownGroup: Smoke
+        selfHealthBelow: 0.5
+        minRange: 2
+        maxRange: 8
+        initialCooldown: 2
+        cooldown: 15
+        windup: 0.8
+        say: eclipse-npc-ability-smoke
+        effect: !type:ThrowEntityEffect
+          proto: SmokeGrenade
+          prime: true
+          inaccuracy: 1
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalMedicA
@@ -271,6 +387,22 @@
       availableModes:
         - SemiAuto
       soundGunshot: /Audio/Weapons/Guns/Gunshots/laser_cannon.ogg
+    # Triad (originally for Eclipse server): Throwing flashbang
+    - type: NPCAbilities
+      abilities:
+      - id: Flashbang
+        minRange: 7
+        maxRange: 10
+        initialCooldown: 2
+        cooldown: 15
+        avoidAlliesRadius: 7
+        windup: 0.8
+        say: eclipse-npc-ability-flashbang
+        effect: !type:ThrowEntityEffect
+          proto: GrenadeFlashBang
+          prime: true
+          inaccuracy: 1
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalSecondOfficerA
@@ -333,6 +465,22 @@
       availableModes:
         - FullAuto
       soundGunshot: /Audio/Weapons/Guns/Gunshots/smg.ogg
+    # Triad (originally for Eclipse server): Throwing frag grenade
+    - type: NPCAbilities
+      abilities:
+      - id: Frag
+        minRange: 5
+        maxRange: 9
+        initialCooldown: 2
+        cooldown: 15
+        avoidAlliesRadius: 3
+        windup: 0.8
+        say: eclipse-npc-ability-frag-out
+        effect: !type:ThrowEntityEffect
+          proto: ExGrenade
+          prime: true
+          inaccuracy: 1
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalOperatorA
@@ -458,6 +606,38 @@
       - FullAuto
       soundGunshot:
         path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/viper_fire.ogg
+    # Triad (originally for Eclipse server): Throwing smoke grenade
+    - type: NPCAbilities
+      abilities:
+      - id: Smoke
+        htnOnly: true
+        cooldownGroup: Smoke
+        minRange: 3
+        maxRange: 8
+        initialCooldown: 2
+        cooldown: 15
+        windup: 0.8
+        say: eclipse-npc-ability-smoke
+        effect: !type:ThrowEntityEffect
+          proto: SmokeGrenade
+          prime: true
+          inaccuracy: 1
+      # Used by MercCombatCompound: smoke and fall back when hurt.
+      - id: SmokeRetreat
+        htnOnly: true
+        cooldownGroup: Smoke
+        selfHealthBelow: 0.5
+        minRange: 2
+        maxRange: 8
+        initialCooldown: 2
+        cooldown: 15
+        windup: 0.8
+        say: eclipse-npc-ability-smoke
+        effect: !type:ThrowEntityEffect
+          proto: SmokeGrenade
+          prime: true
+          inaccuracy: 1
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalSaboteurA
@@ -554,6 +734,22 @@
       availableModes:
       - SemiAuto
       soundGunshot: /Audio/Weapons/Guns/Gunshots/rifle2.ogg
+    # Triad (originally for Eclipse server): Throwing frag grenade
+    - type: NPCAbilities
+      abilities:
+      - id: Frag
+        minRange: 5
+        maxRange: 9
+        initialCooldown: 2
+        cooldown: 15
+        avoidAlliesRadius: 3
+        windup: 0.8
+        say: eclipse-npc-ability-frag-out
+        effect: !type:ThrowEntityEffect
+          proto: ExGrenade
+          prime: true
+          inaccuracy: 1
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalCommanderA
@@ -620,6 +816,18 @@
       - FullAuto
       soundGunshot:
         path: /Audio/_Mono/Weapons/Guns/SmallArms/Gunshots/viper_fire.ogg
+    # Triad (originally for Eclipse server): Knife stab at close range
+    - type: NPCAbilities
+      abilities:
+      - id: Knife
+        minRange: 0
+        maxRange: 1.5
+        initialCooldown: 0
+        cooldown: 2
+        effect: !type:MeleeWithItemEffect
+          item: CombatKnife
+          activate: false
+    # End Eclipse
 
 - type: entity
   parent: MobSyndicateNavalDeckhandA
