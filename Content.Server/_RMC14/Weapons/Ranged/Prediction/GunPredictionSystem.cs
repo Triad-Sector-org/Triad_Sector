@@ -5,7 +5,6 @@ using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.GameTicking;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Events;
-using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
@@ -81,8 +80,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 
     private void OnPredictedMapInit(Entity<PredictedProjectileServerComponent> ent, ref MapInitEvent args)
     {
-        // Projectiles can be spawned from map prototypes without a shooter session
-        // This is expected and not an error
+        // Projectiles spawned from map prototypes have no shooter session
         if (ent.Comp.Shooter == null)
             return;
 
@@ -240,7 +238,6 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
             if (_logHits)
                 Log.Info("hit");
 
-            // Get collision coordinates for impact effects
             var collisionCoords = _transform.GetMapCoordinates(hit);
             _projectile.ProjectileCollide((projectile, projectileComp, projectilePhysics), hit, collisionCoords, true);
         }
@@ -273,4 +270,3 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         }
     }
 }
-
