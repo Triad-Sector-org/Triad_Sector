@@ -6704,3 +6704,10 @@ Entries:
   id: 2780
   time: '2026-12-10T23:19:49.0000000+00:00'
   url: https://github.com/Triad-Sector-org/Triad_Sector/pull/880
+- author: MatthewWatts
+  changes:
+    - type: Add
+      message: Plastic utensils were added to the recipe list for the service lathe.
+  id: 2781
+  time: '2026-12-12T04:31:27.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/904
