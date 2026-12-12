@@ -57,6 +57,8 @@
         - Write
         - Book
         - Spellbook
+  - type: HLPersistOnShipSave # Triad: keep books in the shelf when storing a ship.
+    saveContents: true
   - type: UserInterface
     interfaces:
       enum.StorageUiKey.Key:
