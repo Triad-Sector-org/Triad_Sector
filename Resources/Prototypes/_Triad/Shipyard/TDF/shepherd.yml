@@ -10,6 +10,7 @@
   shuttlePath: /SharedMaps/_Triad/Shuttles/TDF/shepherd.yml
   guidebookPage: Null
   class:
+  - Patrol
   - Frigate
   engine:
   - Bananium
