@@ -1,0 +1,50 @@
+- type: latheRecipe
+  id: ArachnidCube
+  result: ArachnidCube
+  categories: 
+  - Species
+  completetime: 30
+  materials:
+    Biomass: 80 # Slightly more than cloning requirement
+    Plasma: 250
+
+- type: latheRecipe
+  id: OviniaCube
+  result: OviniaCube
+  categories: 
+  - Species
+  completetime: 30
+  materials:
+    Biomass: 80 # Slightly more than cloning requirement
+    Plasma: 250
+
+- type: latheRecipe
+  id: OniCube
+  result: OniCube
+  categories: 
+  - Species
+  completetime: 30
+  materials:
+    Biomass: 80 # Slightly more than cloning requirement
+    Plasma: 250
+
+- type: latheRecipe
+  id: FeroxiCube
+  result: FeroxiCube
+  categories: 
+  - Species
+  completetime: 30
+  materials:
+    Biomass: 80 # Slightly more than cloning requirement
+    Plasma: 250
+
+- type: latheRecipe
+  id: ShadekinCube
+  result: ShadekinCube
+  categories: 
+  - Species
+  completetime: 30
+  materials:
+    Biomass: 80 # Slightly more than cloning requirement
+    Plasma: 250
+

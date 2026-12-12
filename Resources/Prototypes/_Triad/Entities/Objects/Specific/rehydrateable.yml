@@ -1,0 +1,46 @@
+- type: entity
+  parent: MonkeyCube
+  id: ShadekinCube
+  name: shadekin cube
+  components:
+  - type: Rehydratable
+    possibleSpawns:
+    - MobShadekinRandom
+
+- type: entity
+  parent: MonkeyCube
+  id: FeroxiCube
+  name: feroxi cube
+  components:
+  - type: Rehydratable
+    possibleSpawns:
+    - MobFeroxiRandom
+
+- type: entity
+  parent: MonkeyCube
+  id: OniCube
+  name: oni cube
+  components:
+  - type: Rehydratable
+    possibleSpawns:
+    - MobOniRandom
+
+- type: entity
+  parent: MonkeyCube
+  id: OviniaCube
+  name: ovinia cube
+  components:
+  - type: Rehydratable
+    possibleSpawns:
+    - MobOviniaRandom
+
+- type: entity
+  parent: MonkeyCube
+  id: ArachnidCube
+  name: arachnid cube
+  components:
+  - type: Rehydratable
+    possibleSpawns:
+    - MobArachnidRandom
+
+# tajaran cube already exists under _Goobstation but was never used by any of the RecipePacks
