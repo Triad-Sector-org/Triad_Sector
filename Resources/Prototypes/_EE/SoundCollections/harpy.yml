@@ -21,8 +21,8 @@
     - /Audio/Voice/Reptilian/reptilian_scream.ogg
     - /Audio/Voice/Vox/shriek1.ogg # Frontier
     # Triad start
-    - /Audio/_Omu/Voice/Feroxi/feroxi-scream1.ogg
-    - /Audio/_Omu/Voice/Feroxi/feroxi-scream2.ogg
+    - /Audio/_Triad/Voice/Feroxi/feroxi-scream1.ogg
+    - /Audio/_Triad/Voice/Feroxi/feroxi-scream2.ogg
     # Triad end
 
 - type: soundCollection
@@ -78,8 +78,8 @@
     - /Audio/Voice/Human/cry_female_3.ogg
     - /Audio/Voice/Human/cry_female_4.ogg
     # Triad start
-    - /Audio/_Omu/Voice/Feroxi/feroxi-cry1.ogg
-    - /Audio/_Omu/Voice/Feroxi/feroxi-cry2.ogg
+    - /Audio/_Triad/Voice/Feroxi/feroxi-cry1.ogg
+    - /Audio/_Triad/Voice/Feroxi/feroxi-cry2.ogg
     # Triad end
 
 - type: soundCollection
@@ -241,7 +241,7 @@
   files: 
     - /Audio/Voice/Moth/moth_squeak.ogg
     - /Audio/Animals/mouse_squeak.ogg
-    - /Audio/_Omu/Voice/Feroxi/feroxi-squeak.ogg # Triad
+    - /Audio/_Triad/Voice/Feroxi/feroxi-squeak.ogg # Triad
 
 - type: soundCollection
   id: HarpyCaws
@@ -257,7 +257,7 @@
     - /Audio/Voice/Talk/pai_exclaim.ogg
     - /Audio/Animals/nymph_chirp.ogg # Frontier
     # Triad start
-    - /Audio/_Omu/Voice/Feroxi/feroxi-chirp1.ogg
-    - /Audio/_Omu/Voice/Feroxi/feroxi-chirp2.ogg
-    - /Audio/_Omu/Voice/Feroxi/feroxi-chirp3.ogg
+    - /Audio/_Triad/Voice/Feroxi/feroxi-chirp1.ogg
+    - /Audio/_Triad/Voice/Feroxi/feroxi-chirp2.ogg
+    - /Audio/_Triad/Voice/Feroxi/feroxi-chirp3.ogg
     # Triad end
