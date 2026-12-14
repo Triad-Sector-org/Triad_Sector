@@ -65,21 +65,20 @@ public sealed partial class SalvageSystem
         // Run a proximity check (unless using a debug console)
         if (_salvage.ProximityCheck && !component.Debug)
         {
-
-            if (HasComp<FTLComponent>(ourGrid))
-            {
-                PlayDenySound((uid, component));
-                _popupSystem.PopupEntity(Loc.GetString("shuttle-ftl-exped-ftling"), uid, PopupType.MediumCaution);
-                UpdateConsoles((station.Value, data));
-                return;
-            }
-
             if (!TryComp<StationDataComponent>(station, out var stationData)
                 || _station.GetLargestGrid(stationData) is not { Valid: true } ourGrid
                 || !TryComp<MapGridComponent>(ourGrid, out var gridComp))
             {
                 PlayDenySound((uid, component));
                 _popupSystem.PopupEntity(Loc.GetString("shuttle-ftl-invalid"), uid, PopupType.MediumCaution);
+                UpdateConsoles((station.Value, data));
+                return;
+            }
+
+            if (HasComp<FTLComponent>(ourGrid))
+            {
+                PlayDenySound((uid, component));
+                _popupSystem.PopupEntity(Loc.GetString("shuttle-ftl-exped-ftling"), uid, PopupType.MediumCaution);
                 UpdateConsoles((station.Value, data));
                 return;
             }
