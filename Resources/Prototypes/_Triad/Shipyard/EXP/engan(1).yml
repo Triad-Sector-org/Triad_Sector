@@ -1,0 +1,41 @@
+# Author Info
+# GitHub: whaaaaaaaaaaat
+# Discord: whaat3602
+
+# Shuttle Notes:
+#
+- type: vessel
+  id: Engan
+  parent: BaseVessel
+  name: MEC Engan
+  description: A medium-to-large sized expedition ship with salvage equipment.
+  price: 91800 
+  category: Large
+  group: Expedition
+  shuttlePath: /Maps/_Mono/Shuttles/Expedition/engan.yml
+  guidebookPage: null
+  class:
+  - Expedition
+  - Salvage
+  engine:
+  - AME
+
+- type: gameMap
+  id: Engan
+  mapName: 'Engan'
+  mapPath: /Maps/_Mono/Shuttles/Expedition/engan.yml
+  minPlayers: 0
+  stations:
+    Engan:
+      stationProto: StandardFrontierExpeditionVessel
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Engan EXP{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+            Contractor: [ 0, 0 ]
+            Pilot: [ 0, 0 ]
+            Mercenary: [ 0, 0 ]
