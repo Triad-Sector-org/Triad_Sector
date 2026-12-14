@@ -27,7 +27,7 @@
   minPlayers: 0
   stations:
     Engan:
-      stationProto: StandardFrontierExpeditionVessel
+      stationProto: StandardTriadExpedVessel
       components:
         - type: StationNameSetup
           mapNameTemplate: 'Engan EXP{1}'
