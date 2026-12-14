@@ -6569,3 +6569,217 @@ Entries:
   id: 2765
   time: '2026-12-01T21:31:36.0000000+00:00'
   url: https://github.com/Triad-Sector/Triad_Sector/pull/881
+- author: TheRealMasterChief117
+  changes:
+    - type: Tweak
+      message: Medical trackers now send to shortband when on expedition planets.
+    - type: Fix
+      message: >-
+        Fixed suit sensors becoming permanently disabled when being EMP'd twice
+        in a short succession.
+  id: 2766
+  time: '2026-12-02T16:30:58.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/883
+- author: Malfaltto and NitrousHeart
+  changes:
+    - type: Add
+      message: >-
+        Added Caprine, the natural language of Ovinia! This can be disabled with
+        the "No Natural Language" trait.
+  id: 2767
+  time: '2026-12-02T16:44:35.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/876
+- author: Nox38
+  changes:
+    - type: Remove
+      message: Overwatch Radar Computer is now ship contraband.
+  id: 2768
+  time: '2026-12-02T20:51:22.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/884
+- author: Eillyrea
+  changes:
+    - type: Add
+      message: Added Citadel Auric, the new TDF station.
+    - type: Add
+      message: Added the TDF AI core, a new Citadel Auric job.
+    - type: Remove
+      message: Removed Auric Outpost
+    - type: Remove
+      message: My will to do mapping. Don't talk to me or my maps ever again
+  id: 2769
+  time: '2026-12-02T21:53:36.0000000+00:00'
+  url: https://github.com/Triad-Sector/Triad_Sector/pull/873
+- author: Eillyrea
+  changes:
+    - type: Fix
+      message: >-
+        CITADEL AURIC - AI now has fireteams, overwatch console exists, station
+        console exists, moved a firing battery so the Knight can undock, minor
+        tweaks to firing range, interrogation rooms have remote signalers.  A
+        few other minor things here and there.
+  id: 2770
+  time: '2026-12-06T00:30:14.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/889
+- author: Monarda-K
+  changes:
+    - type: Tweak
+      message: >-
+        Glass, Plasma, and Uranium Solar Panels have had their power output
+        increased (From 1500/2000/3000 to 2000/5000/8500 respectively).
+  id: 2771
+  time: '2026-12-06T05:37:47.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/871
+- author: asterisksoda
+  changes:
+    - type: Tweak
+      message: Character names can now include quotation marks.
+  id: 2772
+  time: '2026-12-09T15:33:34.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/896
+- author: nathan736
+  changes:
+    - type: Fix
+      message: >-
+        mothership  consoles can now be recovered via SRD mechanics without
+        admin intervention 
+  id: 2773
+  time: '2026-12-09T15:34:27.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/892
+- author: Lendg22
+  changes:
+    - type: Tweak
+      message: Fentanyl now properly makes you sleepy and fall unsconscious eventually.
+  id: 2774
+  time: '2026-12-10T22:25:42.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/903
+- author: asterisksoda
+  changes:
+    - type: Tweak
+      message: >-
+        Starting an emote with an apostrophe now has the emote text follow
+        immediately after the character's name. For example, emoting "@'s eyes
+        widen" will now result in "[name]'s eyes widen." (Previously, it would
+        have resulted in "[name] 's eyes widen." with an excess space.)
+  id: 2775
+  time: '2026-12-10T22:26:57.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/899
+- author: Lendg22
+  changes:
+    - type: Tweak
+      message: Sigynate now warms you as a counterpart to Insuzine. Reptilians rejoice!
+  id: 2776
+  time: '2026-12-10T22:35:20.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/900
+- author: Titi2Point0
+  changes:
+    - type: Add
+      message: >-
+        Added the 140K point disk in the research disk terminal to remove the
+        use of pouches to store your science !! 
+  id: 2777
+  time: '2026-12-10T22:36:51.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/882
+- author: Lendg22
+  changes:
+    - type: Fix
+      message: >-
+        Air alarm sprites now properly show if they are in Warning or Danger,
+        which were reversed, somehow?
+  id: 2778
+  time: '2026-12-10T22:46:30.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/909
+- author: Lendg22
+  changes:
+    - type: Tweak
+      message: >-
+        Medical Pods now produce a radar blip for ease of scavenging. No more
+        looking around aimlessly needed.
+  id: 2779
+  time: '2026-12-10T22:52:32.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/908
+- author: Malfaltto
+  changes:
+    - type: Remove
+      message: Removed Stamina drain on melee wideswings.
+  id: 2780
+  time: '2026-12-10T23:19:49.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/880
+- author: MatthewWatts
+  changes:
+    - type: Add
+      message: Plastic utensils were added to the recipe list for the service lathe.
+  id: 2781
+  time: '2026-12-12T04:31:27.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/904
+- author: Nox38
+  changes:
+    - type: Tweak
+      message: Renamed Senior Enforcer to Sergeant Enforcer.
+    - type: Tweak
+      message: Equalized suggested TDF pay to 100k/hour for all roles.
+    - type: Remove
+      message: Removed extra PTL and medic spawns from venmar
+    - type: Tweak
+      message: Adjusted minimum playtime to select combat medic, PTL, and LT.
+  id: 2782
+  time: '2026-12-12T15:58:04.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/897
+- author: asterisksoda
+  changes:
+    - type: Fix
+      message: Harpies can chirp now, as intended.
+  id: 2783
+  time: '2026-12-12T18:34:10.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/916
+- author: starsoda743
+  changes:
+    - type: Add
+      message: >-
+        Feroxi now have unique emote sounds for "screams", "cries", "chirps",
+        "squeaks".
+    - type: Add
+      message: Harpies gain the new feroxi emote sounds.
+  id: 2784
+  time: '2026-12-12T18:34:34.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/917
+- author: Lendg22
+  changes:
+    - type: Add
+      message: Lattice to the RCD and Inline Gas Filter to the RPD.
+  id: 2785
+  time: '2026-12-12T18:44:48.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/913
+- author: CFrala
+  changes:
+    - type: Fix
+      message: You now no longer sound like a ketchup bottle when asleep.
+  id: 2786
+  time: '2026-12-13T12:47:17.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/921
+- author: Lendg22
+  changes:
+    - type: Tweak
+      message: >-
+        The Exosuit PKA is now Full-Auto by default, but you can still put it on
+        semi if you wish before you install it.
+  id: 2787
+  time: '2026-12-13T12:47:40.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/919
+- author: keljee
+  changes:
+    - type: Fix
+      message: >-
+        Fixed offset of the food-o-mat and medical assemblers so they are no
+        longer floating.
+  id: 2788
+  time: '2026-12-13T12:48:49.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/918
+- author: Malfaltto
+  changes:
+    - type: Tweak
+      message: >-
+        The base midi library has been changed! Now instruments use a more rich
+        sounding soundfont!
+  id: 2789
+  time: '2026-12-14T02:09:43.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/912
