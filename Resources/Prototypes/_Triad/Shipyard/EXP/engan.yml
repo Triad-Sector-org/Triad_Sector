@@ -9,10 +9,10 @@
   parent: BaseVessel
   name: MEC Engan
   description: A medium-to-large sized expedition ship with salvage equipment.
-  price: 91800 
+  price: 92000 
   category: Large
   group: Expedition
-  shuttlePath: /Maps/_Mono/Shuttles/Expedition/engan.yml
+  shuttlePath: /SharedMaps/_Triad/Shuttles/EXP/engan.yml
   guidebookPage: null
   class:
   - Expedition
@@ -23,7 +23,7 @@
 - type: gameMap
   id: Engan
   mapName: 'Engan'
-  mapPath: /Maps/_Mono/Shuttles/Expedition/engan.yml
+  mapPath: /SharedMaps/_Triad/Shuttles/EXP/engan.yml
   minPlayers: 0
   stations:
     Engan:
@@ -37,5 +37,5 @@
         - type: StationJobs
           availableJobs:
             Contractor: [ 0, 0 ]
-            Pilot: [ 0, 0 ]
-            Mercenary: [ 0, 0 ]
+#            Pilot: [ 0, 0 ]
+#            Mercenary: [ 0, 0 ]
