@@ -1,0 +1,27 @@
+- type: latheRecipe
+  id: SyringeCaseBrute
+  result: SyringeCaseBrute
+  completetime: 2
+  materials:
+    Plastic: 100
+
+- type: latheRecipe
+  id: SyringeCaseBurn
+  result: SyringeCaseBurn
+  completetime: 2
+  materials:
+    Plastic: 100
+
+- type: latheRecipe
+  id: SyringeCaseToxin
+  result: SyringeCaseToxin
+  completetime: 2
+  materials:
+    Plastic: 100
+
+- type: latheRecipe
+  id: SyringeCaseAirloss
+  result: SyringeCaseAirloss
+  completetime: 2
+  materials:
+    Plastic: 100

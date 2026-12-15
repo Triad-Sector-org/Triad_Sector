@@ -499,7 +499,7 @@
   - type: SolutionContainerManager
     solutions:
       injector:
-        maxVol: 100
+        maxVol: 75 #Triad - 100 -> 75 to match bluespace vial nerf
   - type: Injector
     delay: 2.5
     injectOnly: false

@@ -1,0 +1,35 @@
+- type: entity
+  id: SyringeCaseBrute
+  parent: SyringeCase
+  name: brute syringe case
+  description: A robust carrying case that helps with keeping your medical supplies organized. This one is color-coded for brute medicine.
+  components:
+  - type: Sprite
+    sprite: _Triad/Objects/Misc/brutesyringecase.rsi
+
+- type: entity
+  id: SyringeCaseBurn
+  parent: SyringeCase
+  name: burn syringe case
+  description: A robust carrying case that helps with keeping your medical supplies organized. This one is color-coded for burn medicine.
+  components:
+  - type: Sprite
+    sprite: _Triad/Objects/Misc/burnsyringecase.rsi
+
+- type: entity
+  id: SyringeCaseAirloss
+  parent: SyringeCase
+  name: airloss syringe case
+  description: A robust carrying case that helps with keeping your medical supplies organized. This one is color-coded for airloss medicine.
+  components:
+  - type: Sprite
+    sprite: _Triad/Objects/Misc/airlosssyringecase.rsi
+
+- type: entity
+  id: SyringeCaseToxin
+  parent: SyringeCase
+  name: toxin syringe case
+  description: A robust carrying case that helps with keeping your medical supplies organized. This one is color-coded for toxin medicine.
+  components:
+  - type: Sprite
+    sprite: _Triad/Objects/Misc/toxinsyringecase.rsi

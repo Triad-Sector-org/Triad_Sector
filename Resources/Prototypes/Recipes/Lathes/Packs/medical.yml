@@ -79,6 +79,12 @@
   # Triad End
   - SyringeCase
   - SyringeCaseAlt
+  # Triad
+  - SyringeCaseBrute
+  - SyringeCaseBurn
+  - SyringeCaseAirloss
+  - SyringeCaseToxin
+  # End Triad
 
 - type: latheRecipePack
   id: MedicalBoardsStatic
