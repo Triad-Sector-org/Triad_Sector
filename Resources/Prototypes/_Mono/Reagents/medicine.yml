@@ -241,7 +241,7 @@
         - !type:ReagentThreshold
           max: 15
       - !type:GenericStatusEffect
-        key: GlawsGrowthSuppression
+        key: ClawsGrowthSuppression
         component: ClawsGrowthSuppression
         time: 2
         type: Add
