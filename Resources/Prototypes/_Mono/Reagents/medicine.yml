@@ -212,12 +212,13 @@
         growth: 20
       - !type:AdjustReagent #triad start
         reagent: Meroxzine
-        amount: 0.25 #triad end
+        amount: 0.25
+        type: Remove
       - !type:GenericStatusEffect
         key: ClawsGrowthSuppression
         component: ClawsGrowthSuppression
         time: 60
-        type: Remove
+        type: Remove #triad end
 
 - type: reagent
   id: Meroxzine
@@ -239,7 +240,7 @@
         conditions:
         - !type:ReagentThreshold
           max: 15
-     - !type:GenericStatusEffect
+      - !type:GenericStatusEffect
         key: GlawsGrowthSuppression
         component: ClawsGrowthSuppression
         time: 2
@@ -247,7 +248,7 @@
         conditions:
         - !type:ReagentThreshold
           min: 15
-     - !type:AdjustReagent
+      - !type:AdjustReagent
         reagent: Meroxzine
         amount: 0.05
         conditions:
