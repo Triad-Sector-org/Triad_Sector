@@ -139,7 +139,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             ExpeditionSpawnCompleteEvent ev = new(Station, success, _missionParams.Index);
             _entManager.EventBus.RaiseLocalEvent(Station, ev);
             if (errorStackTrace != null)
-                _sawmill.Error("salvage", $"Expedition generation failed with exception: {errorStackTrace}!");
+                _sawmill.Error($"Expedition generation failed with exception: {errorStackTrace}!");
             if (!success)
             {
                 // Invalidate station, expedition cancellation will be handled by task handler
@@ -155,7 +155,7 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
 
     private async Task<bool> InternalProcess() // Frontier: make process an internal function (for a try block indenting an entire), add "out EntityUid mapUid" param
     {
-        _sawmill.Debug("salvage", $"Spawning salvage mission with seed {_missionParams.Seed}");
+        _sawmill.Debug($"Spawning salvage mission with seed {_missionParams.Seed}");
         mapUid = _map.CreateMap(out var mapId, runMapInit: false); // Frontier: remove var
         MetaDataComponent? metadata = null;
         var grid = _entManager.EnsureComponent<MapGridComponent>(mapUid);
@@ -417,7 +417,8 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
         if (shuttleUid is { Valid: true })
         {
             var shuttle = _entManager.GetComponent<ShuttleComponent>(shuttleUid.Value);
-            _shuttle.FTLToCoordinates(shuttleUid.Value, shuttle, new EntityCoordinates(mapUid, coords), 0f, 5.5f, _salvage.TravelTime);
+            MassAdjustFTLExpedStartup(shuttleUid, out var massStartupTime);
+            _shuttle.FTLToCoordinates(shuttleUid.Value, shuttle, new EntityCoordinates(mapUid, coords), 0f, massStartupTime, _salvage.TravelTime);
         }
         // End Frontier
 
@@ -539,6 +540,9 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
                 break;
             }
         }
+
+        if (structureComp.Structures.Count == 0)
+            throw new InvalidOperationException("No destruction structures could be spawned.");
     }
 
     private async Task SetupElimination(
@@ -579,9 +583,11 @@ public sealed class SpawnSalvageMissionJob : Job<bool>
             }
         }
 
+        if (uid == EntityUid.Invalid)
+            throw new InvalidOperationException("No megafauna could be spawned.");
+
         var eliminationComp = _entManager.EnsureComponent<SalvageEliminationExpeditionComponent>(mapUid);
-        if (uid != EntityUid.Invalid)
-            eliminationComp.Megafauna.Add(uid);
+        eliminationComp.Megafauna.Add(uid);
     }
     // End Frontier: mission-specific setup functions
 }

@@ -16,6 +16,7 @@ using Content.Shared.Mind.Components; // Frontier
 using Content.Shared.Mobs.Components; // Frontier
 using Robust.Shared.Physics; // Frontier
 using Content.Server.Shuttles.Components; //Mono's Exped Proximity
+using Content.Shared.IdentityManagement; // Frontier
 
 namespace Content.Server.Salvage;
 
@@ -216,7 +217,7 @@ public sealed partial class SalvageSystem
             if (mobXform.GridUid != xform.GridUid)
             {
                 PlayDenySound((entity, component));
-                _popupSystem.PopupEntity(Loc.GetString("salvage-expedition-not-everyone-aboard", ("target", uid)), entity, PopupType.MediumCaution);
+                _popupSystem.PopupEntity(Loc.GetString("salvage-expedition-not-everyone-aboard", ("target", Identity.Entity(uid, EntityManager))), entity, PopupType.MediumCaution);
                 UpdateConsoles((station.Value, data));
                 return;
             }
