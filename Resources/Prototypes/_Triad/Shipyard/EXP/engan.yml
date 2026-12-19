@@ -1,40 +1,41 @@
 # Author Info
-# GitHub: starch70
-# Discord: _starch_
+# GitHub: whaaaaaaaaaaat
+# Discord: whaat3602
 
 # Shuttle Notes:
 #
 - type: vessel
-  id: Littora
+  id: Engan
   parent: BaseVessel
-  name: SKR Littora
+  name: MEC Engan
   description: A medium-to-large sized expedition ship with salvage equipment.
-  price: 76000
-  category: Large
+  price: 95000 
+  category: Medium
   group: Shipyard
-  shuttlePath: /SharedMaps/_Mono/Shuttles/Expedition/littora.yml
+  shuttlePath: /SharedMaps/_Triad/Shuttles/EXP/engan.yml
   guidebookPage: null
   class:
   - Expedition
+  - Salvage
   engine:
   - AME
 
 - type: gameMap
-  id: Littora
-  mapName: 'Littora'
-  mapPath: /SharedMaps/_Mono/Shuttles/Expedition/littora.yml
+  id: Engan
+  mapName: 'Engan'
+  mapPath: /SharedMaps/_Triad/Shuttles/EXP/engan.yml
   minPlayers: 0
   stations:
-    Littora:
-      stationProto: StandardFrontierExpeditionVessel
+    Engan:
+      stationProto: StandardTriadExpedVessel
       components:
         - type: StationNameSetup
-          mapNameTemplate: 'Littora EXP{1}'
+          mapNameTemplate: 'Engan EXP{1}'
           nameGenerator:
             !type:NanotrasenNameGenerator
             prefixCreator: '14'
         - type: StationJobs
           availableJobs:
             Contractor: [ 0, 0 ]
-
-
+#            Pilot: [ 0, 0 ]
+#            Mercenary: [ 0, 0 ]
