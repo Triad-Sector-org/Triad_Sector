@@ -47,6 +47,7 @@ shipyard-console-return-tooltip = Returns the ship and destroys the voucher.
 shipyard-console-ghost-refused = Ghosts cannot use shipyard consoles.
 
 # Keep these in enum order for ease of validation.
+# Triad changes start
 shipyard-console-category-All = All
 shipyard-console-category-Cutter = Cutter
 shipyard-console-category-Corvette = Corvette
@@ -68,22 +69,19 @@ shipyard-console-class-Atmospherics = Atmospherics
 shipyard-console-class-Medical = Medical
 shipyard-console-class-Civilian = Civilian
 shipyard-console-class-Kitchen = Kitchen
-# Antag
+# Combat/Faction
 shipyard-console-class-Syndicate = Syndicate
 shipyard-console-class-Pirate = PDV
-# NFSD
-shipyard-console-class-Capital = Capital
+shipyard-console-class-Crewed = Crewed
+shipyard-console-class-Mercenary = Mercenary
+shipyard-console-class-Combat = Combat
+shipyard-console-class-Destroyer = Destroyer
+# TDF
 shipyard-console-class-Detainment = Detainment
-shipyard-console-class-Detective = Detective
 shipyard-console-class-Fighter = Fighter
 shipyard-console-class-Patrol = Patrol
 shipyard-console-class-Pursuit = Pursuit
-# Mono changes start
-shipyard-console-class-Corvette = Corvette
-shipyard-console-class-Frigate = Frigate
-shipyard-console-class-Destroyer = Destroyer
-shipyard-console-class-Cruiser = Cruiser
-# Mono changes end
+# Triad changes end
 
 shipyard-console-engine-All = All
 shipyard-console-engine-AME = AME
