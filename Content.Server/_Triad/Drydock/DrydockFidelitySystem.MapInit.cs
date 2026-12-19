@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using Content.Shared._Triad.Drydock;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
+using Content.Server.Spawners.Components;
+using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown;
 using Robust.Shared.Serialization.Markdown.Value;
@@ -163,10 +165,20 @@ public sealed partial class DrydockFidelitySystem
     {
         var report = new DrydockMapInitReport(mode);
         LastMapInitReport = report;
+
+        var tree = GridTreeList(grid);
+        // Old artifact effects stored this spawner on the artifact; strip it to prevent replay on refire.
+        foreach (var uid in tree)
+        {
+            if (!HasComp<XenoArtifactComponent>(uid) || !RemComp<EntityTableSpawnerComponent>(uid))
+                continue;
+
+            report.Count(report.ComponentsRemoved, $"{nameof(EntityTableSpawnerComponent)} on {ProtoOf(uid)}");
+        }
+
         if (mode == DrydockMapInitMode.Off)
             return report;
 
-        var tree = GridTreeList(grid);
         var before = new Dictionary<EntityUid, MapInitEntitySnapshot>(tree.Count);
 
         // Snapshot. The grid itself is walked over, not into: nothing content-side subscribes map

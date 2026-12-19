@@ -1,5 +1,4 @@
 - type: entity
-  parent: BaseClass2AShipContrabandSilent
   id: BaseXenoArtifact
   name: artifact
   description: A strange artifact of unknown origin. Its shape is bizarre and alien. # Frontier

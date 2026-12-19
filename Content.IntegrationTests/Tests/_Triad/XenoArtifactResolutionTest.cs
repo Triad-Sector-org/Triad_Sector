@@ -4,6 +4,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server.Spawners.Components;
+using Content.Shared._Triad.Drydock;
 using Content.Shared.EntityTable.EntitySelectors;
 using Content.Shared.Xenoarchaeology.Artifact;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
@@ -30,6 +32,15 @@ public sealed class XenoArtifactResolutionTest
   components:
   - type: XenoArtifact
     isGenerationRequired: false
+
+- type: entity
+  id: TriadTestTableSpawnEffect
+  components:
+  - type: XenoArtifactNode
+  - type: XAESpawnEntityTable
+    table: !type:AllSelector
+      children:
+      - id: FoodBanana
 
 # The test map is a bare plating grid in vacuum, where the pressure and cold triggers
 # satisfy themselves ambiently and keep opening unlock sessions under the test's feet.
@@ -105,6 +116,56 @@ public sealed class XenoArtifactResolutionTest
             }
         });
         await server.WaitRunTicks(1);
+    }
+
+    [Test]
+    public async Task TableSpawnEffectSpawnsAtActivationAndDoesNotRepeatOnMapInitRefire()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var testMap = await pair.CreateTestMap();
+        await PlateTestGrid(pair, testMap);
+
+        var entManager = server.ResolveDependency<IEntityManager>();
+        var artifactSystem = entManager.System<SharedXenoArtifactSystem>();
+        var mapInitRefire = entManager.System<MapInitRefireSystem>();
+        EntityUid artifact = default;
+        var bananaCount = 0;
+
+        int CountBananas()
+        {
+            var count = 0;
+            var query = entManager.AllEntityQueryEnumerator<MetaDataComponent>();
+            while (query.MoveNext(out _, out var metadata))
+            {
+                if (metadata.EntityPrototype?.ID == "FoodBanana")
+                    count++;
+            }
+
+            return count;
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            artifact = entManager.SpawnAtPosition("TriadTestEffectArtifact", testMap.GridCoords);
+            Entity<XenoArtifactComponent> artifactEnt = (artifact, entManager.GetComponent<XenoArtifactComponent>(artifact));
+            Assert.That(artifactSystem.AddNode((artifact, artifactEnt.Comp), "TriadTestTableSpawnEffect", out var node, dirty: false));
+
+            bananaCount = CountBananas();
+            var coords = entManager.GetComponent<TransformComponent>(artifact).Coordinates;
+            Assert.That(artifactSystem.ActivateNode(artifactEnt, node!.Value, null, null, coords, consumeDurability: false), Is.True);
+            Assert.That(CountBananas(), Is.EqualTo(bananaCount + 1), "the table result should spawn as part of activation");
+            Assert.That(entManager.HasComponent<EntityTableSpawnerComponent>(artifact), Is.False,
+                "activation must not leave a persistent map-init spawner on the artifact");
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            mapInitRefire.Raise(artifact);
+            Assert.That(CountBananas(), Is.EqualTo(bananaCount + 1), "a map-init refire must not replay the artifact effect");
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>

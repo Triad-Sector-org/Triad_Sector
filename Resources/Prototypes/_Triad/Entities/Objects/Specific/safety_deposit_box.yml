@@ -24,7 +24,6 @@
       - Implant
       - SafetyDepositBox
       - MobState
-      - XenoArtifact
   - type: SafetyDepositBox
   - type: ShipyardSellCondition # Teleport to shipyard console on sale and drydock store
     preserveOnSale: true
