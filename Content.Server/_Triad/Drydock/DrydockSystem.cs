@@ -43,13 +43,10 @@ using Robust.Shared.Serialization.Markdown.Mapping;
 using Robust.Shared.Utility;
 using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
-using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Content.Shared._WF.SafetyDepositBox.Components;
-using Content.Shared.Storage;
 using Robust.Shared.Random;
 using Content.Server.Stack;
 using Robust.Shared.Prototypes;
-using Content.Shared.Stacks;
 using Content.Shared.Coordinates;
 using Content.Server.Preferences.Managers;
 using Robust.Shared.Player;
@@ -62,6 +59,7 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Construction.Components;
 using Content.Server.Power.Components;
 using Content.Server.RoundEnd;
+using Content.Shared.Anomaly;
 using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Tag;
@@ -88,10 +86,10 @@ public sealed partial class DrydockSystem : EntitySystem
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
     [Dependency] private ShipSizeSystem _shipSize = default!;
+    [Dependency] private SharedAnomalyCoreSystem _anomalyCore = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
     [Dependency] private PricingSystem _pricing = default!;
     [Dependency] private SharedMindSystem _mind = default!;
-    [Dependency] private StackSystem _stack = default!;
     [Dependency] private DockingSystem _docking = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private TagSystem _tag = default!;
@@ -127,12 +125,6 @@ public sealed partial class DrydockSystem : EntitySystem
     };
 
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
-
-    // These are worse than an artifact crusher on average to not obsolete the machine.
-    private const int MinPurgedArtifactFragments = 1;
-    private const int MaxPurgedArtifactFragments = 3;
-
-    private static readonly ProtoId<StackPrototype> PurgedArtifactStackProtoId = "ArtifactFragment";
 
     /// <summary>Whether the drydock is on and writable. Every write path checks this first.</summary>
     private bool DrydockWritable => _cfg.GetCVar(TriadCCVars.DrydockEnabled) && !_cfg.GetCVar(TriadCCVars.DrydockReadOnly);
@@ -329,6 +321,7 @@ public sealed partial class DrydockSystem : EntitySystem
 
             MarkPhase(DrydockPhase.Freeze);
 
+            await PurgeAnomaliesSliced(ctx, slice);
             await PurgeSavingContrabandSliced(ctx, slice);
 
             var (cleanedItemsSaleRaw, purgedCount) = await PurgeItemsInCleaningProcess(ctx, slice);
@@ -1244,40 +1237,34 @@ public sealed partial class DrydockSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Deletes xeno artifacts, ejecting their contents and spawning fragments in their place.</summary>
-    private async Task PurgeArtifactsSliced(DrydockStoreContext ctx, IDrydockSlice slice)
+    private async Task PurgeAnomaliesSliced(DrydockStoreContext ctx, IDrydockSlice slice)
     {
-        var artifacts = new List<EntityUid>();
+        var anoms = new List<EntityUid>();
 
         foreach (var uid in _fidelity.GridTreeList(ctx.GridUid))
         {
-            if (!HasComp<XenoArtifactComponent>(uid))
+            if (!TryComp<AnomalyComponent>(uid, out var anomaly))
                 continue;
-
-            var coordinates = _xform.GetMoverCoordinates(uid);
-
-            // Empty storage
-            if (TryComp<StorageComponent>(uid, out var storage))
-                _containers.EmptyContainer(storage.Container, destination: coordinates);
-
-            artifacts.Add(uid);
-        }
-
-        await StoreSweep(ctx, slice, DrydockPhase.Purge, artifacts, uid =>
-        {
-            if (TerminatingOrDeleted(uid))
-                return;
 
             var targetPos = _xform.GetWorldPosition(uid);
 
-            // Spawn artifact fragments in return for deletion
-            var amount = _random.Next(MinPurgedArtifactFragments, MaxPurgedArtifactFragments);
-            var stacks = _stack.SpawnMultiple(PurgedArtifactStackProtoId, amount, uid.ToCoordinates());
-            foreach (var stackEnt in stacks)
+            if (anomaly.CorePrototype != null)
             {
-                _xform.SetWorldPositionRotation(stackEnt, targetPos + _random.NextVector2Box() / 4, _random.NextAngle());
-                _xform.AttachToGridOrMap(stackEnt);
+                var core = Spawn(anomaly.CorePrototype);
+                _xform.SetWorldPositionRotation(core, targetPos + _random.NextVector2Box() / 4, _random.NextAngle());
+                _xform.AttachToGridOrMap(core);
+
+                if (TryComp<AnomalyCoreComponent>(core, out var coreComp))
+                    _anomalyCore.Decay(core, coreComp);
             }
+
+            anoms.Add(uid);
+        }
+
+        await StoreSweep(ctx, slice, DrydockPhase.Purge, anoms, uid =>
+        {
+            if (TerminatingOrDeleted(uid))
+                return;
 
             Del(uid);
         });
