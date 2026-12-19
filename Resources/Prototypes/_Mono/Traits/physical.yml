@@ -604,8 +604,10 @@
         intervalSeconds: 1
         damagePerInterval:
           groups:
-            Brute: -1.5
-            Burn: -2
+            # Triad: Halved heal rate to make healing out of crit less likely and make seeing a doctor generally the faster (if more expensive and inconvenient) option.
+            Brute: -1 # -1.5 -> -1
+            Burn: -1 # -2 -> -1
+            # End Triad
         critMultiplier: .25
 
 - type: trait
