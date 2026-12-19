@@ -83,6 +83,7 @@
       - Brain
       tags:
       - HighRiskItem
+      - Ungrindable # Triad: Added ungrindable tag to prevent grinding down food for omnizine.
     soundCooldown: 0
     sound:
       path: /Audio/Ambience/Objects/crushing.ogg
