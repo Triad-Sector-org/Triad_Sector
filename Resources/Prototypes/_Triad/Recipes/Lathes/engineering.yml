@@ -1,0 +1,7 @@
+- type: latheRecipePack # Nuclear specific products, made in the engi lathe.
+  id: NuclearGoods
+  recipes:
+  - GeneratorRTGFlatpack
+  - GeneratorRTGFlatpackAlt
+  - PowerCageMechAlt
+  - PowerCellMicroreactorAlt
