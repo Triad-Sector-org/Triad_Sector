@@ -1159,7 +1159,7 @@ public sealed partial class ShipyardSystem
 
         // The same preference the store applies: the ship's own last berth if it is free and
         // fits, else the smallest free berth that fits. The dropdown lists the rest.
-        var tooLarge = _drydock.ExceedsTileCap(shuttle, out var tiles);
+        var tooLarge = _drydock.ExceedsTileCap(shuttle, out var tiles) && !_configManager.GetCVar(TriadCCVars.DrydockIgnorePassMaxLimit);
         var fitting = tooLarge ? new List<int>() : FittingFreeBerths(slots, hullClass);
         var preferred = ShipSizeRules.PreferredBerth(fitting, row?.LastBerthId);
 
@@ -1538,7 +1538,8 @@ public sealed partial class ShipyardSystem
         (DrydockStoreResult Result, Guid? ShipId) result;
         try
         {
-            result = await _drydock.TryStoreShip(shuttleUid, ownership.OwnerUserId.UserId, DrydockRoundId, berthId, station, onProgress, ownerUid: player, shipyardConsole: (uid, component), clean: clean);
+            var ignoreTileCap = _configManager.GetCVar(TriadCCVars.DrydockIgnorePassMaxLimit);
+            result = await _drydock.TryStoreShip(shuttleUid, ownership.OwnerUserId.UserId, DrydockRoundId, berthId, station, onProgress, ownerUid: player, shipyardConsole: (uid, component), clean: clean, ignoreTileCap: ignoreTileCap);
         }
         finally
         {

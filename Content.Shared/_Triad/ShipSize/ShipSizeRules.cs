@@ -1,9 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Triad Sector
-//
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
-using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace Content.Shared._Triad.ShipSize;

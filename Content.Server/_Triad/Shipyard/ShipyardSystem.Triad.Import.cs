@@ -295,7 +295,15 @@ public sealed partial class ShipyardSystem
         }
 
         var ignoreTileCap = _configManager.GetCVar(TriadCCVars.DrydockIgnorePassMaxLimit);
-        if (!ignoreTileCap && _drydock.ExceedsTileCap(grid, out var tiles))
+        var exceedsTileCap = _drydock.ExceedsTileCap(grid, out var tiles);
+
+        // Give the player a warning if it exceeds over the limit and ignore tile capacity is enabled
+        // Otherwise, just delete the ship and refuse
+        if (ignoreTileCap && exceedsTileCap)
+        {
+            ReportConsoleInfo(player, Loc.GetString("shipyard-console-import-error-too-large-warning", ("tiles", tiles), ("max", _drydock.MaxShipTiles)));
+        }
+        else if (exceedsTileCap)
         {
             QueueDel(grid);
             return Refuse(uid, component, player, Loc.GetString("shipyard-console-import-error-too-large", ("tiles", tiles), ("max", _drydock.MaxShipTiles)));

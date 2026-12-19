@@ -102,6 +102,8 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
     private int _maxShipsOut;
 
+    private bool _ignoreMaxTileLimit;
+
     private bool _reachesMaxShips;
 
     // Triad: legacy import, the same pair for the import rows. An import is not sliced and reports
@@ -236,6 +238,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         // RenameButton.OnPressed += OnRenameButtonPressed; // Triad: removed with the footer Rename
 
         _cfg.OnValueChanged(TriadCCVars.DrydockMaximumShipsOut, v => _maxShipsOut = v, true);
+        _cfg.OnValueChanged(TriadCCVars.DrydockIgnorePassMaxLimit, v => _ignoreMaxTileLimit = v, true);
 
         RetrieveButton.OnPressed += _ =>
         {
@@ -868,7 +871,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         var note = !ship.Docked
             ? notDockedNoteText
             : CarrierStoreNote(ship) is { } carrierNote ? carrierNote // Triad: carrier drydock
-            : ship.TooLargeTiles > 0 ? Loc.GetString("shipyard-console-store-too-large-note", ("tiles", ship.TooLargeTiles), ("max", ship.MaxTiles))
+            : ship.TooLargeTiles > 0 && !_ignoreMaxTileLimit ? Loc.GetString("shipyard-console-store-too-large-note", ("tiles", ship.TooLargeTiles), ("max", ship.MaxTiles))
             : ship.FittingBerthIds.Count == 0 ? Loc.GetString("shipyard-console-store-no-fit-button") : null;
         deedShipRow.StoreStatusLabel.Text = note ?? string.Empty;
         deedShipRow.StoreStatusLabel.Visible = note != null || _store.Active;
@@ -893,7 +896,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
                 continue;
 
             var fits = fitting.Contains(row.BerthId);
-            var label = !fits && _reclaiming == null && _lastDeedShip is { TooLargeTiles: > 0 } ? "shipyard-console-store-too-large"
+            var label = !fits && _reclaiming == null && _lastDeedShip is { TooLargeTiles: > 0 } && !_ignoreMaxTileLimit ? "shipyard-console-store-too-large"
                 : !fits ? "shipyard-console-store-too-small"
                 : _reclaiming != null ? "shipyard-console-store-reclaim-button"
                 : "shipyard-console-store-button";

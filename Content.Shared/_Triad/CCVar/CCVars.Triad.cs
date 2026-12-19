@@ -94,7 +94,7 @@ public sealed class TriadCCVars
 
     /// <summary>Lets imports skip max_ship_tiles. Storing is still capped. This should only be used during legacy importing periods.</summary>
     public static readonly CVarDef<bool> DrydockIgnorePassMaxLimit =
-        CVarDef.Create("triad.drydock.ignore_pass_max_limit", false, CVar.SERVERONLY);
+        CVarDef.Create("triad.drydock.ignore_pass_max_limit", false, CVar.REPLICATED);
 
     /// <summary>How long a transfer offer lasts before it expires. Survives logouts and restarts.</summary>
     public static readonly CVarDef<int> DrydockTransferOfferSeconds =
