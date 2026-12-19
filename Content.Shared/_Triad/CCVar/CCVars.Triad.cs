@@ -248,7 +248,7 @@ public sealed class TriadCCVars
     /// Max limit of a person could have for safety boxes.
     /// </summary>
     public static readonly CVarDef<int> SafetyBoxLimit =
-        CVarDef.Create("triad.safety_box_limit", 9, CVar.REPLICATED);
+        CVarDef.Create("triad.safety_box_limit", 8, CVar.REPLICATED);
 
     /// <summary>
     /// Length of the round-end countdown in minutes when nothing else sets it. A comms console call
