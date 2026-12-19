@@ -463,6 +463,7 @@
     - FriendlyCubesStatic
     # Goobstation Packs
     - SpeciesCubesStatic
+    - TriadSpeciesCubesStatic ## Triad
   - type: EmagLatheRecipes
     emagStaticPacks:
     - HostileCubesStatic
