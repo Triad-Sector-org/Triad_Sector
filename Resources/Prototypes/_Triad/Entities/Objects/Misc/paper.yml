@@ -32,3 +32,24 @@
     layers:
     - state: folder-tdf-invert
     - state: folder-base
+
+- type: entity
+  parent: [PaperCargoInvoice, BaseClass2AShipContrabandSilent]
+  id: PaperTfaTaxReport
+  name: TFA tax report
+  description: Uh oh.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Paper
+    content: tfa-paper-ship-tax-text # Default contents, will be edited.
+    destroyOnFax: true
+    destroyMessage: fax-delete-paper-intellectual-property
+    editingDisabled: true
+  - type: PaperVisuals
+    headerImagePath: "/Textures/_Triad/Interface/Paper/paper_heading_tfa_tax.svg.96dpi.png"
+    headerMargin: 0.0, 0.0, 0.0, 12.0
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - NFPaperStampProtected
