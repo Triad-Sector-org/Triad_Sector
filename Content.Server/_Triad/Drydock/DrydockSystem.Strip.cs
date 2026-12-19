@@ -88,15 +88,8 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// Deletes every stripped entity aboard. What one holds that is not stripped itself and is an item
-    /// (a grabber's load) is dropped where the holder stood rather than deleted with it; anything else
-    /// it holds goes with it.
+    /// Deletes every stripped entity aboard the ship
     /// </summary>
-    /// <remarks>
-    /// Mechs themselves never reach this: <c>BaseMech</c> is <c>save: false</c>, so a mech and everything
-    /// inside it, pilot's cargo and power cell included, is left out of the document at store. The rule
-    /// still names them, so the day that changes nothing rides through.
-    /// </remarks>
     private Task StripSliced(EntityUid grid, IDrydockSlice slice)
     {
         var protos = StripPrototypeIds();

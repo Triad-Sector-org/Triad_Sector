@@ -573,25 +573,10 @@ public sealed partial class DrydockSystem
 
                     await ReviveSliced(grid, stored.Ship, slice, timer, ctx);
 
-                    // The dock is two atomic calls, not one: the config search, then the move.
-                    // Each gets its own timer mark below, so a hitch here says which half it belongs
-                    // to instead of blaming "dock" as a whole. Docking a frozen ship is fine either
-                    // way, because the dock finder walks the transform tree rather than a
-                    // paused-skipping query, so the last revive slice and the dock can share a tick.
-                    //
-                    // The move is also the thaw. Moving the grid onto the station's unpaused map
-                    // unpauses the whole subtree inside that same engine walk, carrying the
-                    // residency the ship actually spent on the staging map. Thawing first would pay
-                    // for a second full-tree walk and buy a window of ticks with the ship live,
-                    // alone and airless on a private map with its stored velocity restored.
+                    // Attempt to dock ship to the station
                     await slice.Begin(DrydockPhase.Dock, 0);
                     GuardRetrieveResume(ctx);
 
-                    // Re-resolved, not re-checked. The station's largest grid was read before the
-                    // database work and the pipeline has since spent many ticks parked; a grid
-                    // split, a new grid, or the station dying all change the answer. The claim that
-                    // one re-check covers everything from here to the dock was true only while that
-                    // whole span was synchronous, which is exactly what slicing took away.
                     if (ResolveDockTarget(ctx.StationUid) is not { } dockTarget)
                     {
                         ScrapRetrieveStaging(ctx);
@@ -599,9 +584,6 @@ public sealed partial class DrydockSystem
                         return new DrydockRetrieveOutcome(DrydockRetrieve.Refused(DrydockRetrieveResult.StationLost));
                     }
 
-                    // Re-resolved for the reason no component reference is ever held across a
-                    // suspension: the dictionary behind it is mutated by anything that spawns or
-                    // removes a component anywhere on the server.
                     if (!HasComp<ShuttleComponent>(grid))
                         throw new DrydockAbortedException($"the loaded grid for {ctx.ShipId} lost its shuttle component");
 
@@ -611,8 +593,6 @@ public sealed partial class DrydockSystem
                     // the same way the station is, so an imported hull docks where its class does.
                     var dockTag = PriorityDockTagFor(ResolveVesselProto(grid, stored.Ship));
 
-                    // TryFTLDock's own first guard, kept: a target with no valid map goes straight
-                    // to proximity, since the search reads the target's grid and transform bare.
                     var config = Transform(dockTarget).MapUid is { } targetMap && targetMap.IsValid()
                         ? _docking.GetDockingConfig(grid, dockTarget, dockTag, DockType.Airlock)
                         : null;
@@ -630,11 +610,7 @@ public sealed partial class DrydockSystem
 
                     timer.Mark("dock");
 
-                    // Neither call above says where the ship ended up: FTLDock is void, and
-                    // TryFTLProximity's bool only reports whether it moved anything, not where.
-                    // ScrapRetrieveStaging deletes what is still on the staging map, so trusting
-                    // either return scraps the hull and reports Success. Refusing is safe here: the
-                    // grid is a copy and the revision is untouched.
+                    // Scrap the staging map
                     if (ctx.StagingMap is { } stillStaged
                         && Exists(stillStaged)
                         && Transform(grid).MapUid == stillStaged)
@@ -678,13 +654,6 @@ public sealed partial class DrydockSystem
                     throw;
                 }
 
-                // Nothing may await between the dock above and the return below. The ship is docked
-                // and the claim has been handed over, so a cancellation observed here would report a
-                // failed retrieve about a ship that is visibly parked at the station. It is also why
-                // the job's own finally has to sample this tail explicitly: from Begin(Dock) - holding
-                // TryFTLDock, one of the four calls content cannot interrupt - to here there is no
-                // Await, Begin or Step, so nothing else would ever price it and every retrieve timing
-                // line would under-report its own worst span without that last sample.
                 ScrapRetrieveStaging(ctx);
 
                 return new DrydockRetrieveOutcome(new DrydockRetrieve(DrydockRetrieveResult.Success, grid));
@@ -730,12 +699,6 @@ public sealed partial class DrydockSystem
     ///
     /// <para>The parse half runs off-thread, behind the <c>load_parse</c> timer mark; the merge half
     /// stays one atomic main-thread call, behind <c>load</c>, for the reason given at the call site.</para>
-    ///
-    /// <para>A map per retrieve also retires the spacing scheme that came before it. The shared
-    /// shipyard map is unpaused and holds purchases and dead drops, so every retrieve used to be
-    /// dropped a thousand tiles further along it to keep two hulls from overlapping for the part of
-    /// a tick they shared. Residency is measured in seconds now, which is precisely the case that
-    /// spacing could not have covered, and a private map has nothing to overlap with.</para>
     /// </summary>
     private async Task<bool> TryLoadOntoStagingMap(
         DrydockRetrieveContext ctx, IDrydockSlice slice, int revision, string? yaml, byte[] yamlBytes)
@@ -766,12 +729,6 @@ public sealed partial class DrydockSystem
     /// <summary>
     /// Clears away a retrieve's staging map, and the half-built ship on it if the ship is still
     /// there.
-    ///
-    /// <para>Both halves are deliberate. Discarding a grid whose revision turned out to be unusable
-    /// is what the retrieve has always done, and the map scrap refuses outright while a grid is
-    /// still parented to it, so the order is load-bearing. After a successful dock the grid has
-    /// moved to the station's map and only the empty staging map is taken, which is why the success
-    /// path calls this too.</para>
     /// </summary>
     private void ScrapRetrieveStaging(DrydockRetrieveContext ctx)
     {
@@ -1027,34 +984,22 @@ public sealed partial class DrydockSystem
         if (restore.Skipped.Count > 0)
             Log.Warning($"Drydock: {record.ShipGuid} restored with {restore.Skipped.Count} captured field(s) skipped.");
 
-        // Appearance next, and before every step below it. Those steps correct specific machines
-        // against the state the ship actually came back with, and a machine's captured appearance
-        // can disagree with that: a lathe stored mid-production comes back without the marker that
-        // made the animation true. Restoring appearance after them would reinstate exactly the
-        // frozen animations this is here to end.
+        // Restore appearance data
         var appearance = await _fidelity.RestoreAppearanceSliced(grid, slice);
         ctx.AppearanceRestore = appearance;
         if (appearance.Skipped.Count > 0)
             Log.Warning($"Drydock: {record.ShipGuid} restored with {appearance.Skipped.Count} appearance key(s) skipped.");
 
-        // Scrubs for documents written before the store learned to strip these. A stale FTL
-        // component leaves the ship stuck mid-jump with the shuttle system erroring every tick. A
-        // stale in-progress marker is the store's re-entrancy sentinel, so a ship whose document
-        // carries one has every later store of it refused as already in progress, permanently. No
-        // code change heals a document that is already filed, which is why both scrubs stay.
+        // Evil components
         RemComp<FTLComponent>(grid);
         RemComp<DrydockInProgressComponent>(grid);
 
         timer.Mark("fidelity");
 
-        // First of the sweeps: what a strip rule names (mechs and everything mech) leaves before any
-        // later sweep would wake, register or revive it.
+        // Strip evil stuff
         await StripSliced(grid, slice);
 
-        // Map init for everything that survived the strip, before the sweeps: a sweep that runs
-        // after it corrects against the state the ship actually has (the lathe scrub reads the
-        // producing marker the fire may have touched), and the research reset below still clears
-        // whatever a client's registration synced.
+        // Map init for everything that survived the strip
         var mapInitMode = DrydockFidelitySystem.ParseMapInitMode(_cfg.GetCVar(TriadCCVars.DrydockMapInitRefire));
         ctx.MapInitReport = await _fidelity.RefireMapInitSliced(grid, slice, mapInitMode);
 
@@ -1103,8 +1048,8 @@ public sealed partial class DrydockSystem
 
         await RehydrateDamageSliced(grid, slice);
 
-        // The repair baseline is derived state, stripped at store. The repair system builds it only on
-        // the purchase event, which a retrieve never raises.
+        // Re-generate repair data. The purchase event typically handles this, so we need to do it here.
+        // TODO: make this optional so we can have ships that don't regen repair data
         _shipRepair.GenerateRepairData(grid);
 
         timer.Mark("damage");
@@ -1117,10 +1062,7 @@ public sealed partial class DrydockSystem
         _shipyard.StampStoredName(grid, record.ShipName);
         RefreshShipOwnership(grid, record);
 
-        // The vessel's own component grant, which the purchase applies and no load ever has. Mostly
-        // a no-op on a document that came from a purchased hull, since what the shipyard granted
-        // then rode the store; it is the hulls imported from a ship file that arrive without it, and
-        // the ones already sitting in the database with the blank IFF the old import minted.
+        // Grant needed components from the vessel proto
         _shipyard.GrantVesselComponents(grid, ResolveVesselProto(grid, record));
 
         // The station itself is NOT recreated here: that waits for the dock's thaw, in the pipeline's
@@ -1261,11 +1203,7 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// Research points and unlocked technology stay with the round, not the ship: the legacy ship
-    /// save stripped them from the file, and live still does. The drydock stores the full document,
-    /// so the reset happens here instead, which also covers every ship already filed with research in
-    /// it. Every database aboard is reset, lathes and consoles included, since a lathe with no server
-    /// keeps whatever recipes it last synced.
+    /// Resets a research server's points and technologies.
     /// </summary>
     private Task ResetResearchSliced(EntityUid grid, IDrydockSlice slice)
     {
@@ -1324,15 +1262,7 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// A fuel generator's on flag is written into the save, but it did not survive
-    /// the load: the transform system raises AnchorStateChangedEvent on every entity that starts up
-    /// anchored, and the generator's handler switched off on any anchor change rather than only on
-    /// coming unanchored. So the flag arrived true and was false by the time this ran, this step
-    /// skipped every generator, and the fleet sweep showed On: True -> False on 73 of them. The
-    /// handler is fixed at the source (GeneratorSystem.OnAnchorStateChanged); this step stays for
-    /// what the flag drives and the save does not carry: the running sprite, the ambient hum, the
-    /// radiation source and its glow. Re-applying the flag through the generator system re-derives
-    /// all of it.
+    /// Set generators back on if possible.
     /// </summary>
     private Task ReviveGeneratorsSliced(EntityUid grid, IDrydockSlice slice)
     {
@@ -1366,11 +1296,7 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// A machine's hands are not data fields; the hand-fill component declares them and map init
-    /// creates them, so a retrieved robotic arm has no hand to hold its tool in. Re-creates every
-    /// declared hand that is missing. Fill items are NOT spawned again: what was in the hand
-    /// persisted as a container child and is picked back up, and an empty hand was emptied on
-    /// purpose.
+    /// Re-creates the hand slots on robotic arms.
     /// </summary>
     private Task ReviveFilledHandsSliced(EntityUid grid, IDrydockSlice slice)
     {
@@ -1388,11 +1314,7 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// The item-slot registry is a read-only data field, so a slot added at runtime is never saved
-    /// and only the prototype's own slots come back. A reagent dispenser registers its beaker slot on
-    /// map init and its storage slots from its parts, so a retrieved one has jugs in containers no
-    /// slot knows about and nowhere to put a new one. The slot definitions persist on the dispenser;
-    /// re-registering them finds the jugs already in their containers.
+    /// Item slots are regenerated on map init, which the drydock doesn't run. This adds back the missing slots.
     /// </summary>
     private Task ReviveDispenserSlotsSliced(EntityUid grid, IDrydockSlice slice)
     {
@@ -1425,19 +1347,7 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// Two things for every lathe aboard. First, a scrub for documents written before the
-    /// producing marker opted out of saving: a lathe stored mid-print reloaded carrying the marker
-    /// with no recipe behind it, the lathe loop skips a producing lathe with no recipe and the
-    /// reboot pass skips any lathe that is producing, so it neither finished nor restarted, forever.
-    /// Dropping the marker lets the reboot pass resume the queue, which is the state that actually
-    /// persisted. Second, the appearance keys the lathe's map init sets ("appearance requires
-    /// initialization or the layers break", in its own words), set here against the marker the ship
-    /// came back with rather than the one it was stored with.
-    ///
-    /// <para>The appearance carrier restores both keys before this runs, and that is not enough on
-    /// its own: what it restores is what the lathe looked like at store, and a lathe stored mid-print
-    /// looked like it was running. The marker behind that animation does not ride the save, so this
-    /// is the step that settles the two against each other.</para>
+    /// Removes any queued items being printed by lathes and resets its appearance data.
     /// </summary>
     private Task ScrubStaleLatheProductionSliced(EntityUid grid, IDrydockSlice slice)
     {
