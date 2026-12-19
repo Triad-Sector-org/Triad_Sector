@@ -1,0 +1,40 @@
+# Author: Deox
+# Discord: deoxnirvislyfer_
+
+- type: vessel
+  id: Bulwark
+  parent: BaseVesselTdf
+  name: TDF Bulwark
+  description: Unleashed when the need of destruction is required, Bulwark is the only known class vessel within TDF that house TPC Scylla taken from Solarian ships during war. Due to high maintenance and few in number, the vessel only called by highest authority on district under TDF watch and each district only have limited amount of this vessels.
+  price: 250000
+  category: Medium
+  group: Security
+  access: Security
+  shuttlePath: /SharedMaps/_Triad/Shuttles/TDF/bulwark.yml
+  guidebookPage: Null
+  class:
+  - Frigate
+  engine:
+  - Plasma
+  addComponents:
+  - type: ShipSavingBlacklist
+
+- type: gameMap
+  id: Bulwark
+  mapName: 'Bulwark'
+  mapPath: /SharedMaps/_Triad/Shuttles/TDF/bulwark.yml
+  minPlayers: 0
+  stations:
+    bulwark:
+      stationProto: StandardTriadTdfVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Bulwark TDF{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          TdfEnforcer: [ 0, 0 ]
+
+
