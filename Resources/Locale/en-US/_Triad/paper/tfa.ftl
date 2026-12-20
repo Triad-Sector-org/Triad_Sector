@@ -32,4 +32,9 @@ tfa-paper-ship-tax-type-SlippingHazard = Slipping Hazard
 tfa-paper-ship-tax-next-retrieve = [color=darkred]You owe {$total} credits in taxes on the next retrieval of {$ship}.[/color]
 tfa-paper-ship-tax-next-cycle = [color=#997116]You owe {$total} credits in taxes on the next retrieval of {$ship} after {$date}.[/color]
 
-tfa-paper-deposit-box-notice-artifact-blacklist = Due to a number of incidents at the safety deposit box storage facilities, we will no longer be accepting artifacts for storage. We thank you for understanding.
+tfa-paper-deposit-box-notice-artifact-blacklist =
+    {"Due to a number of incidents at the safety deposit box storage facilities, we will no longer be accepting artifacts for storage. We thank you for understanding."}
+    {"              "}
+    {"              "}
+    {"              "}
+    {"[bold]- TFA Vault Management[/bold]"}

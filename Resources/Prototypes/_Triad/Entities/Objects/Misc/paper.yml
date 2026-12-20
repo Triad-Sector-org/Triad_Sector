@@ -58,7 +58,7 @@
   parent: [Paper, BaseClass2AShipContrabandSilent]
   id: PaperTfaDepositBoxNoticeArtifacts
   name: safety deposit box notice
-  categories: [ HideSpawnMenu ]
+  #categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Misc/bureaucracy.rsi
@@ -76,11 +76,12 @@
     destroyMessage: fax-delete-paper-intellectual-property
     editingDisabled: true
   - type: PaperVisuals
+    headerMargin: 0.0, 6.0, 0.0, 0.0
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_perforated.svg.96dpi.png"
     backgroundImageTile: true
     backgroundPatchMargin: 0.0, 6.0, 0.0, 6.0
-    contentMargin: 12.0, 0.0, 12.0, 0.0
-    maxWritableArea: 256.0, 0.0
+    contentMargin: 4.0, 4.0, 4.0, 4.0
+    maxWritableArea: 400.0, 256.0
   - type: Tag
     tags:
     - Document
