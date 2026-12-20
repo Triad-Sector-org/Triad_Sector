@@ -73,7 +73,7 @@
     openSound:
       path: /Audio/Machines/airlock_open.ogg
     closeSound:
-      path: /Audio/_ES/Machines/airlock_close.ogg # Ephemeral Space - better door timings
+      path: /Audio/Machines/airlock_close.ogg
     denySound:
       path: /Audio/Machines/airlock_deny.ogg
   - type: ContainerContainer
