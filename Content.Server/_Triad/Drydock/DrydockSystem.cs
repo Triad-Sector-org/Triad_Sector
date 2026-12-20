@@ -1272,7 +1272,7 @@ public sealed partial class DrydockSystem : EntitySystem
 
             if (anomaly.CorePrototype != null)
             {
-                var core = Spawn(anomaly.CorePrototype);
+                var core = Spawn(anomaly.CorePrototype, uid.ToCoordinates());
                 _xform.SetWorldPositionRotation(core, targetPos + _random.NextVector2Box() / 4, _random.NextAngle());
                 _xform.AttachToGridOrMap(core);
 
