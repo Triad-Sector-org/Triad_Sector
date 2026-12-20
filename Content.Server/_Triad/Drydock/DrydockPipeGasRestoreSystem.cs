@@ -17,12 +17,7 @@ public sealed partial class DrydockPipeGasRestoreSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmosphere = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        SubscribeLocalEvent<DrydockPipeGasComponent, NodeGroupsRebuilt>(OnNodeGroupsRebuilt);
-    }
-
+    [SubscribeLocalEvent]
     private void OnNodeGroupsRebuilt(Entity<DrydockPipeGasComponent> ent, ref NodeGroupsRebuilt args)
     {
         if (!TryComp<NodeContainerComponent>(ent, out var nodeContainer))

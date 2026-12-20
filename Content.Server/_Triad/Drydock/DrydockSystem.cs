@@ -45,7 +45,6 @@ using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using Content.Shared._WF.SafetyDepositBox.Components;
 using Robust.Shared.Random;
-using Content.Server.Stack;
 using Robust.Shared.Prototypes;
 using Content.Shared.Coordinates;
 using Content.Server.Preferences.Managers;
@@ -1354,13 +1353,6 @@ public sealed partial class DrydockSystem : EntitySystem
 
         var singularities = AllEntityQuery<SingularityComponent, TransformComponent>();
         while (singularities.MoveNext(out var uid, out _, out var xform))
-        {
-            if (xform.GridUid == gridUid)
-                doomed.Add(uid);
-        }
-
-        var anomalies = AllEntityQuery<AnomalyComponent, TransformComponent>();
-        while (anomalies.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.GridUid == gridUid)
                 doomed.Add(uid);
