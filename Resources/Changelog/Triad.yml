@@ -6837,3 +6837,80 @@ Entries:
   id: 2794
   time: '2026-12-16T15:01:44.0000000+00:00'
   url: https://github.com/Triad-Sector-org/Triad_Sector/pull/910
+- author: whaaaaaaaaaaat
+  changes:
+    - type: Tweak
+      message: >-
+        Updated TDF Arrest Procedure, Impounding the prisoner's ship. No longer
+        directed to confiscate shipguns.
+  id: 2795
+  time: '2026-12-16T20:14:35.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/945
+- author: Skybailey
+  changes:
+    - type: Tweak
+      message: >-
+        Majorly buffed Meroxzine, the medicine that pauses lizard claw growth.
+        If 15u or more are in your system, it will build up to 20u and maintain
+        itself there, while more slowly accumulating duration. If you take
+        charcoal, die, bleed a lot, or use Phenoxzine, it can get purged from
+        your system!
+  id: 2796
+  time: '2026-12-17T00:16:24.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/907
+- author: G-Spawn
+  changes:
+    - type: Add
+      message: Added APC and Shuttle Wall to RCD!
+    - type: Tweak
+      message: >-
+        Tweaked the RCD entity list for 'walls and flooring' to look cleaner and
+        easier to use.
+    - type: Tweak
+      message: 'Tweaked RPD max charges to take full 125 akin to RCD! '
+  id: 2797
+  time: '2026-12-17T00:20:44.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/940
+- author: Nox38
+  changes:
+    - type: Fix
+      message: Disguises now actually work! Simply take off your ID and wear a mask.
+  id: 2798
+  time: '2026-12-17T21:27:36.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/946
+- author: GhostC10
+  changes:
+    - type: Tweak
+      message: IPC max HP is now 120
+    - type: Tweak
+      message: IPC welding is now double healing from before
+  id: 2799
+  time: '2026-12-18T16:49:53.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/950
+- author: asterisksoda
+  changes:
+    - type: Fix
+      message: >-
+        The description of the shortband encryption key now correctly states
+        that it has a range of 1500 meters.
+  id: 2800
+  time: '2026-12-18T17:17:49.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/951
+- author: Earthspiritio
+  changes:
+    - type: Add
+      message: >-
+        more different types of security and Nanotrasen gear can be found in NT
+        Lootboxes
+    - type: Tweak
+      message: >-
+        You no longer feel cheated out of rare gear when gambling with NT
+        Lootboxes
+  id: 2801
+  time: '2026-12-18T23:48:04.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/952
+- author: nathan736
+  changes: []
+  id: 2802
+  time: '2026-12-19T16:54:22.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/953
