@@ -351,10 +351,19 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
             chunk = new AtmosPipeChunk(chunkOrigin);
 
         // Remove all stale values for the tile
+        // Subnets that no longer have any pipes in this chunk are removed entirely. Network IDs change every time a
+        // pipe network is remade, so keeping the emptied entries would make the chunk grow without bound and
+        // all of it would be sent to (and copied by) every client.
+        var tileMask = (ulong)SharedNavMapSystem.AllDirMask << tileIdx * SharedNavMapSystem.Directions;
+
         foreach (var (index, atmosPipeData) in chunk.AtmosPipeData)
         {
-            var mask = (ulong)SharedNavMapSystem.AllDirMask << tileIdx * SharedNavMapSystem.Directions;
-            chunk.AtmosPipeData[index] = atmosPipeData & ~mask;
+            var cleared = atmosPipeData & ~tileMask;
+
+            if (cleared == 0)
+                chunk.AtmosPipeData.Remove(index);
+            else
+                chunk.AtmosPipeData[index] = cleared;
         }
 
         // Rebuild the tile's pipe data
