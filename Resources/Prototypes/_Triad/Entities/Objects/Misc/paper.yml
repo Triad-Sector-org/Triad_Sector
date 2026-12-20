@@ -58,7 +58,7 @@
   parent: [Paper, BaseClass2AShipContrabandSilent]
   id: PaperTfaDepositBoxNoticeArtifacts
   name: safety deposit box notice
-  #categories: [ HideSpawnMenu ]
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: Objects/Misc/bureaucracy.rsi
