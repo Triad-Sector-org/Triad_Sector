@@ -59,3 +59,5 @@
       Flammable: [Touch]
       Extinguish: [Touch]
       Acidic: [Touch]
+  - type: SafetyDepositBoxBlacklist # Triad
+    printOut: PaperTfaDepositBoxNoticeArtifacts

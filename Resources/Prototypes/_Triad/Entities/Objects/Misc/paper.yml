@@ -53,3 +53,36 @@
     - Document
     - Paper
     - NFPaperStampProtected
+
+- type: entity
+  parent: [Paper, BaseClass2AShipContrabandSilent]
+  id: PaperTfaDepositBoxNoticeArtifacts
+  name: safety deposit box notice
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    layers:
+    - state: paper_receipt
+    - state: paper_receipt_words
+      map: ["enum.PaperVisualLayers.Writing"]
+      visible: false
+    - state: paper_stamp-generic
+      map: ["enum.PaperVisualLayers.Stamp"]
+      visible: false
+  - type: Paper
+    content: tfa-paper-deposit-box-notice-artifact-blacklist
+    destroyOnFax: true
+    destroyMessage: fax-delete-paper-intellectual-property
+    editingDisabled: true
+  - type: PaperVisuals
+    backgroundImagePath: "/Textures/Interface/Paper/paper_background_perforated.svg.96dpi.png"
+    backgroundImageTile: true
+    backgroundPatchMargin: 0.0, 6.0, 0.0, 6.0
+    contentMargin: 12.0, 0.0, 12.0, 0.0
+    maxWritableArea: 256.0, 0.0
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - NFPaperStampProtected
