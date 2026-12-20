@@ -4,7 +4,7 @@ meta:
   engineVersion: 289.0.8
   forkId: ""
   forkVersion: ""
-  time: 12/18/2026 00:49:49
+  time: 12/19/2026 16:28:45
   entityCount: 1062
 maps: []
 grids:
@@ -102,28 +102,27 @@ entities:
         version: 2
         nodes:
         - node:
-            id: Box
+            id: Bot
             color: '#FFFFFFFF'
           decals:
-            141: -5,10
-            142: -5,11
-            143: -5,12
-            147: -6,10
-            148: -6,11
-            149: -6,12
-            150: 5,12
-            151: 5,11
-            152: 5,10
-            153: 6,10
-            154: 6,11
-            160: -4,5
-            161: -5,5
+            448: -7,12
+            449: -7,10
+            450: -5,10
+            451: -5,12
+            452: -6,10
+            453: -6,12
+            454: 5,12
+            455: 7,12
+            456: 6,12
+            457: 5,10
+            458: 6,10
+            459: 7,10
         - node:
             id: Box
             color: '#FFFFFFFF'
-            angle: 1.5707963267948966 rad
           decals:
-            332: 6,12
+            160: -4,5
+            161: -5,5
         - node:
             id: BoxGreyscale
             color: '#FFFFFFFF'
@@ -135,12 +134,151 @@ entities:
           decals:
             374: 3,17
         - node:
+            id: Dirt
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            396: -2,28
+            397: -3,28
+            400: 9,9
+            401: 9,10
+        - node:
+            id: DirtHeavy
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            418: -4,23
+            419: -4,20
+            420: -5,17
+            421: -4,17
+            422: -4,18
+            423: -3,23
+            431: 2,15
+            432: 4,15
+            436: -9,10
+            437: -9,9
+            442: 9,10
+            443: 9,9
+            470: -2,5
+            471: -2,4
+            473: 2,4
+            487: -2,10
+            488: -2,9
+            489: 2,9
+            490: 2,10
+            497: 7,13
+            498: 6,13
+        - node:
+            id: DirtHeavyMonotile
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            425: 4,16
+            426: 4,17
+            427: 2,17
+            428: 3,17
+            429: 2,16
+            438: -11,10
+            439: -11,9
+            440: 11,9
+            441: 11,10
+            462: -5,12
+            463: 6,12
+            464: 7,10
+            465: 5,10
+            466: -7,12
+            467: -7,10
+            484: 1,10
+        - node:
+            id: DirtLight
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            424: -3,20
+            433: 1,16
+            434: 1,17
+            435: 5,17
+            446: -8,10
+            447: 8,9
+            468: -1,15
+            469: 4,13
+            472: 2,5
+            475: 2,7
+            476: -5,5
+            479: 4,5
+            480: -4,9
+            481: 4,11
+            482: -4,14
+            486: -1,9
+            491: 1,9
+            492: -1,11
+            493: 1,11
+            494: 1,13
+            495: 4,9
+            499: 0,7
+        - node:
+            id: DirtMedium
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            430: 1,15
+            444: 8,10
+            445: -8,9
+            474: -2,7
+            477: -4,5
+            478: 5,5
+            483: -2,13
+            485: 0,11
+            496: 5,9
+            500: 1,7
+        - node:
+            id: ShiptestSplineNorthEast
+            color: '#800000FF'
+          decals:
+            389: -1,25
+            391: -2,26
+        - node:
+            id: ShiptestSplineNorthEastCorner
+            color: '#800000FF'
+          decals:
+            390: -2,25
+        - node:
+            id: ShiptestSplineNorthWest
+            color: '#800000FF'
+          decals:
+            392: -3,26
+        - node:
+            id: ShiptestSplineSouth
+            color: '#800000FF'
+          decals:
+            394: -2,25
+        - node:
+            id: ShiptestSplineSouthWest
+            color: '#800000FF'
+          decals:
+            393: -3,25
+        - node:
+            id: ShiptestSplineSouthWestCorner
+            color: '#800000FF'
+          decals:
+            395: -1,25
+        - node:
             id: StandClear
             color: '#FFFFFFFF'
           decals:
             335: 5.9985433,12.6903925
             372: 2,17
             373: 4,17
+        - node:
+            id: StencilNumber1
+            color: '#7F7F7FFF'
+          decals:
+            460: -6,11
+        - node:
+            id: StencilNumber2
+            color: '#7F7F7FFF'
+          decals:
+            461: 6,11
         - node:
             id: TechCornerE
             color: '#FFFFFFFF'
@@ -350,6 +488,32 @@ entities:
             369: 2,17
             370: 3,17
             371: 4,17
+        - node:
+            id: burnt1
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            504: 4,18
+        - node:
+            id: burnt2
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            503: 4,17
+        - node:
+            id: burnt3
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            501: 2,17
+            506: 2,18
+        - node:
+            id: burnt4
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            502: 3,17
+            505: 3,18
     - type: GridAtmosphere
       version: 2
       data:
@@ -1483,17 +1647,17 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 4.5,18.5
+      pos: 2.5,18.5
   - uid: 159
     components:
     - type: Transform
       parent: 1
-      pos: 3.5,18.5
+      pos: 4.5,18.5
   - uid: 160
     components:
     - type: Transform
       parent: 1
-      pos: 2.5,18.5
+      pos: 3.5,18.5
 - proto: ButtonFrameExit
   entities:
   - uid: 161
@@ -2750,7 +2914,7 @@ entities:
       pos: -1.5,12.5
 - proto: Dresser
   entities:
-  - uid: 398
+  - uid: 1063
     components:
     - type: Transform
       parent: 1
