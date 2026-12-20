@@ -32,7 +32,6 @@ using Content.Shared.Storage;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Server.GameObjects;
-using Robust.Server.Containers;
 
 namespace Content.Server.Carrying
 {
@@ -51,7 +50,6 @@ namespace Content.Server.Carrying
         [Dependency] private PseudoItemSystem _pseudoItem = default!;
         [Dependency] private ContestsSystem _contests = default!;
         [Dependency] private TransformSystem _transform = default!;
-        [Dependency] private ContainerSystem _container = default!;
 
         public const float BaseDistanceCoeff = 0.5f; // Frontier: default throwing speed reduction
         public const float MaxDistanceCoeff = 1.0f; // Frontier: default throwing speed reduction
@@ -160,8 +158,8 @@ namespace Content.Server.Carrying
 
         private void OnParentChanged(EntityUid uid, CarryingComponent component, ref EntParentChangedMessage args)
         {
-            // Triad
-            if (!_container.IsEntityInContainer(uid))
+            var xform = Transform(uid);
+            if (xform.MapUid != args.OldMapId || xform.ParentUid == xform.GridUid)
                 return;
 
             DropCarried(uid, component.Carried);
@@ -248,8 +246,8 @@ namespace Content.Server.Carrying
         private void StartCarryDoAfter(EntityUid carrier, EntityUid carried, CarriableComponent component)
         {
             if (!TryComp<PhysicsComponent>(carrier, out var carrierPhysics)
-                || !TryComp<PhysicsComponent>(carried, out var carriedPhysics))
-//              || carriedPhysics.Mass > carrierPhysics.Mass * 2f) # Triad - Removed to allow anyone to carry... well anyone. Weight still determines time.
+                || !TryComp<PhysicsComponent>(carried, out var carriedPhysics)
+                || carriedPhysics.Mass > carrierPhysics.Mass * 2f)
             {
                 _popupSystem.PopupEntity(Loc.GetString("carry-too-heavy"), carried, carrier, Shared.Popups.PopupType.SmallCaution);
                 return;
@@ -314,7 +312,7 @@ namespace Content.Server.Carrying
                 || HasComp<ItemComponent>(carrier)
                 || TryComp<PhysicsComponent>(carrier, out var carrierPhysics)
                 && TryComp<PhysicsComponent>(toCarry, out var toCarryPhysics)
-                && carrierPhysics.Mass <= toCarryPhysics.Mass * 2f)
+                && carrierPhysics.Mass < toCarryPhysics.Mass * 2f)
                 return false;
 
             Carry(carrier, toCarry);
