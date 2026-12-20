@@ -61,6 +61,7 @@ using Content.Server.RoundEnd;
 using Content.Shared.Anomaly;
 using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Fluids.Components;
+using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Robust.Shared.Physics;
 
@@ -936,7 +937,7 @@ public sealed partial class DrydockSystem : EntitySystem
                 if (TryComp<DamageableComponent>(uid, out var damageable))
                     entry.Damage = (float) damageable.TotalDamage;
 
-                if (TryComp<Content.Shared.Stacks.StackComponent>(uid, out var stackComp))
+                if (TryComp<StackComponent>(uid, out var stackComp))
                     entry.Stack = stackComp.Count;
 
                 if (capturedByEntity.TryGetValue(uid, out var keys))
@@ -953,8 +954,11 @@ public sealed partial class DrydockSystem : EntitySystem
     /// </summary>
     private async Task InjectPipeGasSidecarsSliced(DrydockStoreContext ctx, IDrydockSlice slice)
     {
-        // Save one mixture per network, keyed by a representative node on the grid.
-        var nets = new Dictionary<object, (EntityUid Owner, string Name, PipeNode Pipe)>();
+        // Nets are de-duplicated by node-group identity: a net has many member pipes and its gas
+        // must be distributed exactly once. Members are (entity, node name, node), because a
+        // two-port device sits in two nets and each node's share has to be filed under its own
+        // name, or the last net written wins and the restore leaks it into the other.
+        var nets = new Dictionary<object, List<(EntityUid Owner, string Name, PipeNode Pipe)>>();
 
         foreach (var uid in _fidelity.GridTreeList(ctx.GridUid))
         {
@@ -966,16 +970,32 @@ public sealed partial class DrydockSystem : EntitySystem
                 if (node is not PipeNode { NodeGroup: { } group } pipe)
                     continue;
 
-                nets.TryAdd(group, (uid, name, pipe));
+                if (!nets.TryGetValue(group, out var members))
+                    nets[group] = members = new List<(EntityUid, string, PipeNode)>();
+
+                members.Add((uid, name, pipe));
             }
         }
 
         var shares = new List<(EntityUid Owner, string Name, Content.Shared.Atmos.GasMixture Share)>();
 
-        foreach (var (owner, name, pipe) in nets.Values)
+        foreach (var members in nets.Values)
         {
-            var share = new Content.Shared.Atmos.GasMixture(pipe.Air);
-            shares.Add((owner, name, share));
+            var totalVolume = 0f;
+            foreach (var (_, _, pipe) in members)
+                totalVolume += pipe.Volume;
+
+            if (totalVolume <= 0f)
+                continue;
+
+            var netAir = members[0].Pipe.Air;
+
+            foreach (var (owner, name, pipe) in members)
+            {
+                var share = new Content.Shared.Atmos.GasMixture(netAir) { Volume = pipe.Volume };
+                share.Multiply(pipe.Volume / totalVolume);
+                shares.Add((owner, name, share));
+            }
         }
 
         await StoreSweep(ctx, slice, DrydockPhase.Sidecars, shares, item =>
@@ -984,7 +1004,10 @@ public sealed partial class DrydockSystem : EntitySystem
             if (TerminatingOrDeleted(owner))
                 return;
 
-            // Record the owner before adding the component, including on aborted stores.
+            // One ledger entry per owner, and it goes in before the component does. Asking
+            // whether the sidecar was already there beats counting the shares afterwards: an
+            // owner with two nodes gets two shares and must still be removed exactly once, and an
+            // abort between the two writes must still find it on the ledger.
             if (!HasComp<DrydockPipeGasComponent>(owner))
                 ctx.InjectedGas.Add(owner);
 

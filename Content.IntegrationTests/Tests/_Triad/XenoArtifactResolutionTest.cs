@@ -4,8 +4,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using Content.Server.Spawners.Components;
-using Content.Shared._Triad.Drydock;
 using Content.Shared.EntityTable.EntitySelectors;
 using Content.Shared.Xenoarchaeology.Artifact;
 using Content.Shared.Xenoarchaeology.Artifact.Components;

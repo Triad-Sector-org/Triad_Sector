@@ -167,6 +167,7 @@ public sealed partial class DrydockFidelitySystem
         LastMapInitReport = report;
 
         var tree = GridTreeList(grid);
+
         // Old artifact effects stored this spawner on the artifact; strip it to prevent replay on refire.
         foreach (var uid in tree)
         {

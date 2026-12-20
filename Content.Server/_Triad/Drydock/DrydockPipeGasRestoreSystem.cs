@@ -6,12 +6,12 @@ using Content.Shared.NodeContainer;
 namespace Content.Server._Triad.Drydock;
 
 /// <summary>
-/// Merges pipe-gas sidecars back into their nets as node groups rebuild, then removes the sidecar
-/// once every recorded share has been restored.
+/// Merges pipe-gas sidecars back into their nets on the first node-group rebuild, then removes
+/// them.
 ///
 /// <para>The sidecar's presence is the whole apply condition, which avoids assuming anything about
-/// when rebuilds fire relative to load. Restored shares are removed individually so a later rebuild
-/// cannot merge the same gas again.</para>
+/// when the first rebuild fires relative to load. Removing it immediately is what stops a player
+/// cutting a pipe later from re-firing the merge and duplicating the gas.</para>
 /// </summary>
 public sealed partial class DrydockPipeGasRestoreSystem : EntitySystem
 {
@@ -21,9 +21,15 @@ public sealed partial class DrydockPipeGasRestoreSystem : EntitySystem
     private void OnNodeGroupsRebuilt(Entity<DrydockPipeGasComponent> ent, ref NodeGroupsRebuilt args)
     {
         if (!TryComp<NodeContainerComponent>(ent, out var nodeContainer))
+        {
+            RemComp<DrydockPipeGasComponent>(ent);
             return;
+        }
 
-        var restored = new List<string>();
+        // Each share goes back into the net of the node it was taken from, by name, so a pump's
+        // inlet share never lands in its outlet's net. Merge rather than overwrite, so a net whose
+        // members each carry a share sums back to what it held instead of the last one clobbering
+        // the rest.
         foreach (var (name, share) in ent.Comp.Shares)
         {
             if (!nodeContainer.Nodes.TryGetValue(name, out var node)
@@ -33,13 +39,8 @@ public sealed partial class DrydockPipeGasRestoreSystem : EntitySystem
             }
 
             _atmosphere.Merge(pipe.Air, share);
-            restored.Add(name);
         }
 
-        foreach (var name in restored)
-            ent.Comp.Shares.Remove(name);
-
-        if (ent.Comp.Shares.Count == 0)
-            RemComp<DrydockPipeGasComponent>(ent);
+        RemComp<DrydockPipeGasComponent>(ent);
     }
 }
