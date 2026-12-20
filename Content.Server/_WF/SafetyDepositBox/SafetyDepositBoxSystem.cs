@@ -33,7 +33,6 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Content.Server.Chat.Managers;
 using Content.Shared._Triad.SafetyDepositBox.Components; // triad admin logging for lost items
-using static Content.Shared.Administration.Notes.AdminMessageEuiState;
 
 namespace Content.Server._WF.SafetyDepositBox;
 
