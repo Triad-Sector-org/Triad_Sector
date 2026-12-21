@@ -749,3 +749,4 @@
   - type: Construction
     graph: WoodenRollingPin
     node: rollingpin
+  - type: KeepOnShipSaveCleanup
