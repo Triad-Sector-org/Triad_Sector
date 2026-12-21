@@ -5,9 +5,9 @@
   id: Sunderer
   parent: BaseVesselTdf
   name: TDF Sunderer
-  description: A heavily modified derivative of the Hammerhead-class, the Sunderer is a mixed artillery-boarding platform, equipped primarily with a quartet of 255mm HADES cannons, supplemented by a matching quartet of 90mm Dravon autocannons, a quartet of ASM-150 VANYK pods, a pair of L-1 Phalanxes, and a boarding contingent of up to 6 Enforcers, as well as space for a S2 mech to alight from the ramps on each side.
-  price: 1 # todo: Correctly appraise
-  category: Cruiser
+  description: A heavily modified derivative of the Hammerhead-class, the Sunderer is a mixed artillery-boarding platform, equipped primarily with a quartet of 255mm HADES cannons and a boarding contingent of up to 6 Enforcers, as well as space for a S2 mech to alight from the ramps on each side.
+  price: 408000
+  category: Capital
   group: Security
   access: Security
   shuttlePath: /SharedMaps/_Triad/Shuttles/TDF/sunderer.yml
