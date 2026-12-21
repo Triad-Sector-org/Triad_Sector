@@ -10,7 +10,7 @@
   name: MEC Engan
   description: A medium-to-large sized expedition ship with salvage equipment.
   price: 95000 
-  category: Medium
+  category: Cruiser
   group: Shipyard
   shuttlePath: /SharedMaps/_Triad/Shuttles/EXP/engan.yml
   guidebookPage: null
