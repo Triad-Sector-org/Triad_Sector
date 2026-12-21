@@ -32,9 +32,6 @@ public abstract partial class SharedSmartFridgeSystem : EntitySystem
         SubscribeLocalEvent<SmartFridgeComponent, EntInsertedIntoContainerMessage>(OnItemInserted);
         SubscribeLocalEvent<SmartFridgeComponent, EntRemovedFromContainerMessage>(OnItemRemoved);
         SubscribeLocalEvent<SmartFridgeComponent, AfterAutoHandleStateEvent>(OnAfterAutoHandleState);
-        // Triad: rebuild the stock listing from the container on load, see OnMapInit
-        SubscribeLocalEvent<SmartFridgeComponent, MapInitEvent>(OnMapInit);
-        // End Triad
 
         SubscribeLocalEvent<SmartFridgeComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAltVerb);
         SubscribeLocalEvent<SmartFridgeComponent, GetDumpableVerbEvent>(OnGetDumpableVerb);
@@ -82,11 +79,8 @@ public abstract partial class SharedSmartFridgeSystem : EntitySystem
         args.Handled = DoInsert(ent, args.User, [args.Used], true);
     }
 
-    // Triad: ContainedEntries is no longer a DataField (see SmartFridgeComponent), because a
-    // SmartFridgeEntry key cannot be written as a YAML mapping key and killed the whole ship save.
-    // It is derived state over the container, so rebuild it once the fridge is loaded -- otherwise a
-    // saved ship comes back with a stocked fridge that reports itself empty. Entries is still
-    // persisted and is deliberately NOT cleared here: it is the fridge's menu and outlives its stock.
+    // Triad Start
+    [SubscribeLocalEvent]
     private void OnMapInit(Entity<SmartFridgeComponent> ent, ref MapInitEvent args)
     {
         RebuildEntries(ent);

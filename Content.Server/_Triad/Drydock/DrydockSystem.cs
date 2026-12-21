@@ -280,6 +280,8 @@ public sealed partial class DrydockSystem : EntitySystem
             if (ctx.Impound != null)
                 PurgeHazardsAboard(gridUid);
 
+            await PurgeStationAiEntitiesSliced(ctx, slice);
+
             if (HasHazardAboard(gridUid))
                 return new DrydockStoreOutcome(DrydockStoreResult.HazardAboard, null);
 
@@ -370,7 +372,6 @@ public sealed partial class DrydockSystem : EntitySystem
 
             ctx.DeedDetached = true;
             ctx.DeedHolder = _shipyard.DetachGridDeedHolder(gridUid);
-            DetachStationAiEyes(ctx);
 
             await DetachStoreMapsSliced(ctx, slice);
             GuardStoreResume(ctx);
@@ -527,7 +528,6 @@ public sealed partial class DrydockSystem : EntitySystem
 
             // A no-op when the grid died while the write was in flight, which is the point.
             QueueDel(gridUid);
-            DeleteStationAiEyes(ctx);
             ctx.Committed = true;
 
             if (ctx.StagingMap is { } stagingMap && Exists(stagingMap))
@@ -647,8 +647,6 @@ public sealed partial class DrydockSystem : EntitySystem
 
             if (ctx.DeedDetached)
                 _shipyard.ReattachGridDeedHolder(gridUid, ctx.DeedHolder);
-
-            ReattachStationAiEyes(ctx);
 
             ReattachStoreMaps(ctx.StoreMaps);
 

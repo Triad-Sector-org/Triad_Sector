@@ -473,22 +473,6 @@ public sealed partial class DrydockSystem
     }
 
     // --- departure / return -----------------------------------------------------------
-
-    /// <summary>
-    /// The departure cue. A stored ship leaves the same way a jumping one does, because from an
-    /// observer's side a real jump's vanish is itself a map reparent: sound, then gone.
-    ///
-    /// <para>Played at the grid's world coordinates and unattached, deliberately not through the
-    /// entity overload plus the shuttle system's grid-audio call. That pairing parents the audio
-    /// entity to the grid, and the grid is reparented one line later, which takes the sound out of
-    /// every listener's view so nobody hears the departure, parks its timed despawn inside a paused
-    /// subtree so it never fires, and adds a global view override that would force the private
-    /// staging map onto every client for the length of the store.</para>
-    ///
-    /// <para>Never the thruster half of a real jump setup. A real jump latches the thrusters north
-    /// and clears them when it arrives; this path serializes the ship instead, so it would come back
-    /// permanently firing north.</para>
-    /// </summary>
     internal void PlayDepartureEffect(EntityUid gridUid)
     {
         if (Transform(gridUid).MapUid is { } mapUid && !TerminatingOrDeleted(mapUid))

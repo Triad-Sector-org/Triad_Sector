@@ -1005,7 +1005,6 @@ public sealed partial class DrydockSystem
 
         timer.Mark("mapinit");
 
-        RestoreStationAiEyes(grid);
         await ReviveGravitySliced(grid, slice);
         await ReviveNpcsSliced(grid, slice);
 
@@ -1132,11 +1131,7 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// A gravity generator pushes gravity onto its grid only on the edge where its charge
-    /// activates. On load the charge comes back already full, so the loop sees no edge and never
-    /// pushes, while the generator's own active flag is not serialized and reads false. The result
-    /// is a live generator and no gravity. Re-raising the activation lets its own handler do the
-    /// work, which matters because the component is access-locked to that system.
+    /// The gravity generator doesn't 'activate' on load since it's fully charged during the save, so we activate it here.
     /// </summary>
     private Task ReviveGravitySliced(EntityUid grid, IDrydockSlice slice)
     {
@@ -1153,11 +1148,7 @@ public sealed partial class DrydockSystem
     /// <summary>
     /// Autopilot is an HTN behaviour on the shuttle console, and turrets and drones are HTN too.
     /// The active marker and the blackboard's owner are installed only on map init, so without this
-    /// a restored ship's autopilot never plans and never steers.
-    ///
-    /// <para>The stored autopilot destination is dropped deliberately: a ship that has been sitting
-    /// in a drydock has no business resuming a course to a point that may no longer mean
-    /// anything.</para>
+    /// a restored ship's autopilot doesn't work.
     /// </summary>
     private Task ReviveNpcsSliced(EntityUid grid, IDrydockSlice slice)
     {
@@ -1177,11 +1168,6 @@ public sealed partial class DrydockSystem
         });
     }
 
-    /// <summary>
-    /// A wired machine's actual wire list is not a data field, so it does not persist, and the only
-    /// thing that ever built it was map init. Without this every panel on a restored ship opens
-    /// empty: nothing to cut, nothing to pulse, on every airlock and every APC aboard.
-    /// </summary>
     private Task ReviveWiresSliced(EntityUid grid, IDrydockSlice slice)
     {
         return SweepOnGrid<WiresComponent>(grid, slice, DrydockPhase.Sweeps, (uid, wires) =>
@@ -1194,7 +1180,7 @@ public sealed partial class DrydockSystem
     /// <summary>
     /// Device network membership is runtime registration held by the network system, not state on
     /// the device, and joining happens on map init. Without this a restored ship's air alarms,
-    /// sensors and consoles are all present, all powered, and all deaf.
+    /// sensors and consoles don't work.
     /// </summary>
     private Task ReviveDeviceNetworkSliced(EntityUid grid, IDrydockSlice slice)
     {
@@ -1207,8 +1193,6 @@ public sealed partial class DrydockSystem
     /// </summary>
     private Task ResetResearchSliced(EntityUid grid, IDrydockSlice slice)
     {
-        // Two independent checks, not one gating the other: a database and a server are separate
-        // components and either can be present without the other.
         return SweepRaw(grid, slice, DrydockPhase.Sweeps, SnapshotOnGrid<TechnologyDatabaseComponent>(grid), uid =>
         {
             if (TryComp<TechnologyDatabaseComponent>(uid, out var database))
@@ -1247,13 +1231,6 @@ public sealed partial class DrydockSystem
         });
     }
 
-    /// <summary>
-    /// A console lock and the grid lock beside it hold the ship's uid as a STRING, the one uid on
-    /// the ship the loader cannot remap, so every locked console comes back keyed to a dead grid.
-    /// The deed names the new grid and the unlock compares the two as strings, so the captain's own
-    /// deed will not open the helm. Stamps every console with the live uid, as purchase and ship
-    /// load both do.
-    /// </summary>
     private Task ReviveConsoleLocksSliced(EntityUid grid, IDrydockSlice slice)
     {
         var shuttleId = grid.ToString();
@@ -1268,8 +1245,10 @@ public sealed partial class DrydockSystem
     {
         return SweepOnGrid<FuelGeneratorComponent>(grid, slice, DrydockPhase.Sweeps, (uid, generator) =>
         {
-            if (generator.On)
+            if (generator.On && _generator.GetFuel(uid) > 0)
                 _generator.SetFuelGeneratorOn(uid, true, generator);
+            else
+                _generator.SetFuelGeneratorOn(uid, false, generator);
         });
     }
 
@@ -1336,7 +1315,7 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// Same read-only registry: a slot's lock state is not saved either, and a cabinet locks its
+    /// A slot's lock state is not saved either, and a cabinet locks its
     /// slot to its door on map init. A retrieved closed cabinet therefore handed out its contents
     /// through the closed door ("cabinets that require them to be opened no longer do").
     /// </summary>
@@ -1374,10 +1353,6 @@ public sealed partial class DrydockSystem
     /// final yet. Running after the load has returned lets thresholds see a finished ship, and it is
     /// why this keeps its place at the end of the epilogue: a slice boundary that moved it earlier
     /// would reintroduce exactly that.</para>
-    ///
-    /// <para>Snapshot-then-apply, and not only for the reason every sweep here is. This one removes
-    /// the very component it selects on, so consuming a live query would be reading a dictionary it
-    /// is mutating as it goes.</para>
     /// </summary>
     private Task RehydrateDamageSliced(EntityUid grid, IDrydockSlice slice)
     {

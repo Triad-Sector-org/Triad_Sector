@@ -1,12 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._Triad.Drydock;
-using Robust.Shared.GameObjects;
 
 namespace Content.Server._Triad.Drydock;
 
@@ -508,8 +505,6 @@ public sealed class DrydockStoreContext
 
     public EntityUid? DeedHolder;
     public bool DeedDetached;
-
-    public List<DrydockDetachedAiEye> DetachedAiEyes = new();
 
     /// <summary>
     /// Null on an ordinary store. Set means the hull is being taken rather than put away, which
