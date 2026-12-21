@@ -8,7 +8,7 @@
   name: MEC Abunai
   description: A small expeditionary vessel equipped only with the bare essentials. Cheap, frighteningly fast and slow to change directions.
   price: 28000
-  category: Small
+  category: Corvette
   group: Shipyard
   shuttlePath: /SharedMaps/_Triad/Shuttles/EXP/abunai.yml
   guidebookPage: null
