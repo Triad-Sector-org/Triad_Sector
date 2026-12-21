@@ -18,7 +18,7 @@ public sealed partial class ReagentPrototype
     public float DrydockTaxMinQuantity = 2f;
 
     [DataField]
-    public int DrydockMaxTaxFee = 80000;
+    public int DrydockMaxTaxFee = 40000; // TODO 80,000. Temp value for onboarding period
 
     [DataField]
     public DrydockTaxType DrydockTaxType = DrydockTaxType.UnsafeChemStorage;
