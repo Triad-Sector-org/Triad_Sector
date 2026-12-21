@@ -7,17 +7,23 @@ public sealed partial class DrydockSystem
 {
     private async Task PurgeStationAiEntitiesSliced(DrydockStoreContext ctx, IDrydockSlice slice)
     {
-        var minds = new List<EntityUid>();
+        var toDelete = new List<EntityUid>();
 
         foreach (var uid in _fidelity.GridTreeList(ctx.GridUid))
         {
+            if (TryComp<StationAiCoreComponent>(uid, out var core) && core.RemoteEntity is { } eye)
+            {
+                toDelete.Add(eye);
+                continue;
+            }
+
             if (!HasComp<StationAiHeldComponent>(uid))
                 continue;
 
-            minds.Add(uid);
+            toDelete.Add(uid);
         }
 
-        await StoreSweep(ctx, slice, DrydockPhase.Gate, minds, uid =>
+        await StoreSweep(ctx, slice, DrydockPhase.Gate, toDelete, uid =>
         {
             if (TerminatingOrDeleted(uid))
                 return;

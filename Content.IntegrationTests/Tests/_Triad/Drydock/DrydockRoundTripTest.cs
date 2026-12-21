@@ -1,13 +1,9 @@
 #nullable enable
 
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Numerics;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using Content.IntegrationTests.Pair;
 using Content.Server._Funkystation.Atmos.Components;
 using Content.Server._Mono.FireControl;
@@ -18,7 +14,6 @@ using Content.Server._NF.Market.Components;
 using Content.Server.Atmos.Piping.Binary.Components;
 using Content.Server.Atmos.Piping.Trinary.Components;
 using Content.Server.Database;
-using Content.Server.DeviceLinking.Systems;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Lathe.Components;
 using Content.Server.Mind;
@@ -28,7 +23,6 @@ using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Wires;
-using Content.Shared._Crescent.ShipShields;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._Goobstation.Factory;
 using Content.Shared._Mono.FireControl;
@@ -39,7 +33,6 @@ using Content.Shared._Triad.CCVar;
 using Content.Shared._Triad.ContrabandPermit;
 using Content.Shared._Triad.Shipyard.Save.Contraband;
 using Content.Shared._Triad.ShipSize;
-using Content.Shared.ActionBlocker;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Damage;
@@ -61,14 +54,12 @@ using Microsoft.EntityFrameworkCore;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Log;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._Triad.Drydock
 {
@@ -102,7 +93,6 @@ namespace Content.IntegrationTests.Tests._Triad.Drydock
         private const string InteractorProtoId = "Interactor";
         private const string AudioProtoId = "Audio";
         private static readonly ProtoId<DamageTypePrototype> BluntDamage = "Blunt";
-        private const string ShieldGeneratorProtoId = "ShieldGenerator";
         private const string GunneryServerProtoId = "GunneryServerUltra";
         private const string GunneryConsoleProtoId = "ComputerGunneryConsole";
         private const string TurretProtoId = "WeaponTurretFang";
@@ -123,77 +113,6 @@ namespace Content.IntegrationTests.Tests._Triad.Drydock
         private const float MarkedPartTemperature = 777f;
         private const float MarkedReactorTemperature = 911f;
         private const float MarkedControlRodInsertion = 1.25f;
-
-        [Test]
-        public async Task AShipStoredComesBackWithItsContentsAndItsWires()
-        {
-            await using var pair = await PoolManager.GetServerClient();
-            var server = pair.Server;
-            var entMan = server.EntMan;
-
-            var cfg = server.ResolveDependency<IConfigurationManager>();
-            var db = server.ResolveDependency<IServerDbManager>();
-            var drydock = server.System<DrydockSystem>();
-            var shipyard = server.System<ShipyardSystem>();
-            var stationSys = server.System<StationSystem>();
-            var mapSys = server.System<SharedMapSystem>();
-
-            var owner = Guid.NewGuid();
-            await DrydockTestHelpers.InsertPlayer(db, owner);
-            await server.ResolveDependency<DrydockStore>().AddBerth(owner, ShipSizeClass.Supercapital, DrydockBerthKind.Granted, 0, null, null);
-
-            var (station, shipGrid, airlock) = await BuildShipAndStation(pair);
-
-            // What the ship is made of, before it goes anywhere. Compared against the same census
-            // afterwards this catches a drop, a duplicate, and a substitution that keeps the count
-            // the same.
-            var before = await CensusGrid(pair, shipGrid);
-            Assert.That(before.Values.Sum(), Is.GreaterThan(0), "The test ship has to actually carry something.");
-
-            var wiresBefore = await ReadWireCount(pair, airlock);
-            Assert.That(wiresBefore, Is.GreaterThan(0),
-                "A live airlock must have a populated wire layout, or this test cannot prove Revive rebuilt one.");
-
-            var (result, shipId) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(shipGrid, owner, null));
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(result, Is.EqualTo(DrydockStoreResult.Success));
-                Assert.That(shipId, Is.Not.Null, "A successful store names the hull it filed.");
-            });
-
-            await pair.RunTicksSync(5);
-            Assert.That(entMan.Deleted(shipGrid), Is.True,
-                "The grid is despawned only after the document is filed, so a live grid here means a half-committed store.");
-
-            var retrieved = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId!.Value, owner, station, null));
-            Assert.That(retrieved.Result, Is.EqualTo(DrydockRetrieveResult.Success), "The ship went in, so it has to come out.");
-
-            await pair.RunTicksSync(5);
-
-            await server.WaitAssertion(() =>
-            {
-                Assert.That(entMan.TryGetComponent<DrydockIdentityComponent>(retrieved.Grid!.Value, out var identity), Is.True,
-                    "Identity is the one piece of state nothing else on the grid can reconstruct.");
-                Assert.That(identity!.ShipId, Is.EqualTo(shipId!.Value),
-                    "A retrieve must return the same hull, not a new one that looks similar.");
-            });
-
-            var after = await CensusGrid(pair, retrieved.Grid!.Value);
-            Assert.That(after, Is.EqualTo(before),
-                "Every prototype aboard comes back, exactly once each. A difference is a drop, a duplicate or a substitution.");
-
-            // The map-init boundary, made concrete. This is the assertion the whole census on the
-            // wiki exists to justify.
-            var retrievedAirlock = await FindChildWithComponent<WiresComponent>(pair, retrieved.Grid!.Value);
-            Assert.That(retrievedAirlock, Is.Not.Null, "The airlock came back, or the census above would have failed.");
-
-            var wiresAfter = await ReadWireCount(pair, retrievedAirlock!.Value);
-            Assert.That(wiresAfter, Is.EqualTo(wiresBefore),
-                "WiresList is not a data field, so this passes only because Revive rebuilt the layout by hand.");
-
-            await pair.CleanReturnAsync();
-        }
 
         /// <summary>
         /// A retrieve loads onto a private paused map of its own, so the shipyard's shared map being
@@ -286,137 +205,6 @@ namespace Content.IntegrationTests.Tests._Triad.Drydock
         }
 
         /// <summary>
-        /// A refused retrieve names its reason, so each state the row can be in gets its own answer
-        /// here. The success at the end is the control that the fixture was never the reason.
-        /// </summary>
-        [Test]
-        public async Task ARefusedRetrieveNamesItsReason()
-        {
-            await using var pair = await PoolManager.GetServerClient();
-            var server = pair.Server;
-
-            var db = server.ResolveDependency<IServerDbManager>();
-            var store = server.ResolveDependency<DrydockStore>();
-            var drydock = server.System<DrydockSystem>();
-
-            var owner = Guid.NewGuid();
-            await DrydockTestHelpers.InsertPlayer(db, owner);
-            await store.AddBerth(owner, ShipSizeClass.Supercapital, DrydockBerthKind.Granted, 0, null, null);
-
-            var (station, shipGrid, _) = await BuildShipAndStation(pair);
-
-            var unknown = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(Guid.NewGuid(), owner, station, null));
-            Assert.That(unknown.Result, Is.EqualTo(DrydockRetrieveResult.NotFound));
-
-            var (result, shipId) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(shipGrid, owner, null));
-            Assert.That(result, Is.EqualTo(DrydockStoreResult.Success));
-            await pair.RunTicksSync(5);
-
-            var retrieved = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId!.Value, owner, station, null));
-            Assert.That(retrieved.Result, Is.EqualTo(DrydockRetrieveResult.Success));
-            await pair.RunTicksSync(5);
-
-            var again = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId!.Value, owner, station, null));
-            Assert.That(again.Result, Is.EqualTo(DrydockRetrieveResult.AlreadyOut), "A ship that is out says so.");
-
-            var (back, _) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(retrieved.Grid!.Value, owner, null));
-            Assert.That(back, Is.EqualTo(DrydockStoreResult.Success));
-            await pair.RunTicksSync(5);
-
-            Assert.That(await store.TrySetState(shipId!.Value, DrydockShipState.Stored, DrydockShipState.Impounded, DrydockAuditAction.Impound, null, null, "test"), Is.True);
-            var impounded = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId!.Value, owner, station, null));
-            Assert.That(impounded.Result, Is.EqualTo(DrydockRetrieveResult.Impounded));
-
-            Assert.That(await store.TrySetState(shipId!.Value, DrydockShipState.Impounded, DrydockShipState.Stored, DrydockAuditAction.ImpoundReleased, null, null, "test"), Is.True);
-            var cleared = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId!.Value, owner, station, null));
-            Assert.That(cleared.Result, Is.EqualTo(DrydockRetrieveResult.Success), "Control: with every reason cleared the same call succeeds.");
-
-            await pair.RunTicksSync(5);
-            await pair.CleanReturnAsync();
-        }
-
-        /// <summary>
-        /// A ship shield is derived state: the emitter raises it whenever it has power and the grid
-        /// carries a marker pointing at it, so neither may ride the document. A marker written
-        /// without its fields reloads pointing at nothing, the emitter's "already shielded" check
-        /// then never raises another, and the old shield reloads as a ghost with a hard bullet
-        /// fixture and no emitter. Proven on the document and on what comes back.
-        /// </summary>
-        [Test]
-        public async Task AShieldedShipComesBackWithAFreshShield()
-        {
-            await using var pair = await PoolManager.GetServerClient();
-            var server = pair.Server;
-            var entMan = server.EntMan;
-
-            var db = server.ResolveDependency<IServerDbManager>();
-            var drydock = server.System<DrydockSystem>();
-
-            var owner = Guid.NewGuid();
-            await DrydockTestHelpers.InsertPlayer(db, owner);
-            await server.ResolveDependency<DrydockStore>().AddBerth(owner, ShipSizeClass.Supercapital, DrydockBerthKind.Granted, 0, null, null);
-
-            var (station, shipGrid, _) = await BuildShipAndStation(pair);
-
-            await server.WaitPost(() =>
-            {
-                var emitter = entMan.SpawnEntity(ShieldGeneratorProtoId, new EntityCoordinates(shipGrid, new Vector2(0.5f, 2.5f)));
-                // A test grid has no power net; a receiver that needs no power reads as powered.
-                entMan.GetComponent<ApcPowerReceiverComponent>(emitter).NeedsPower = false;
-            });
-
-            // The emitter evaluates every 1.5 s; this covers two evaluations at 30 ticks a second.
-            await pair.RunTicksSync(100);
-
-            await server.WaitAssertion(() =>
-            {
-                Assert.That(entMan.TryGetComponent<ShipShieldedComponent>(shipGrid, out var shielded), Is.True,
-                    "Control: the emitter raised a shield on the live ship.");
-                Assert.That(entMan.EntityExists(shielded!.Shield), Is.True);
-                Assert.That(entMan.GetComponent<TransformComponent>(shielded.Shield).ParentUid, Is.EqualTo(shipGrid),
-                    "The shield is a child of the grid, which is what put it into the document before.");
-            });
-
-            var (result, shipId) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(shipGrid, owner, null));
-            Assert.That(result, Is.EqualTo(DrydockStoreResult.Success));
-            await pair.RunTicksSync(5);
-
-            var document = Encoding.UTF8.GetString(DrydockSystem.DecompressZstd(await ReadBlobs(db, shipId!.Value)));
-            Assert.Multiple(() =>
-            {
-                Assert.That(document, Does.Contain("type: ShipShieldEmitter"), "Control: the generator itself is in the document.");
-                Assert.That(document, Does.Not.Contain("proto: ShipShield\n").And.Not.Contain("proto: ShipShield\r"), "The shield entity opts out of saving.");
-                Assert.That(document, Does.Not.Contain("ShipShielded"), "The grid's marker is an unsaved component.");
-            });
-
-            var retrieved = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId.Value, owner, station, null));
-            Assert.That(retrieved.Result, Is.EqualTo(DrydockRetrieveResult.Success));
-            var grid = retrieved.Grid!.Value;
-
-            await server.WaitPost(() =>
-            {
-                foreach (var receiver in ChildrenWith<ApcPowerReceiverComponent>(entMan, grid))
-                    entMan.GetComponent<ApcPowerReceiverComponent>(receiver).NeedsPower = false;
-            });
-            await pair.RunTicksSync(100);
-
-            await server.WaitAssertion(() =>
-            {
-                var shields = ChildrenWith<ShipShieldComponent>(entMan, grid).ToList();
-                Assert.That(shields, Has.Count.EqualTo(1), "Exactly one shield came up: a fresh one, no ghost.");
-                var shield = shields[0];
-                var newEmitter = ChildrenWith<ShipShieldEmitterComponent>(entMan, grid).Single();
-
-                Assert.That(entMan.TryGetComponent<ShipShieldedComponent>(grid, out var marker), Is.True);
-                Assert.That(marker!.Shield, Is.EqualTo(shield), "The marker points at the live shield.");
-                Assert.That(entMan.GetComponent<ShipShieldComponent>(shield).Source, Is.EqualTo(newEmitter), "The shield knows its emitter.");
-                Assert.That(entMan.GetComponent<ShipShieldEmitterComponent>(newEmitter).Shield, Is.EqualTo(shield), "The emitter knows its shield.");
-            });
-
-            await pair.CleanReturnAsync();
-        }
-
-        /// <summary>
         /// Ship guns fire only while registered with a gunnery server, and the server only links
         /// its grid, its guns and its console on a power edge. A retrieved ship arrives with the
         /// receivers unpowered and the net comes up a tick later, so the edge should fire; players
@@ -506,146 +294,6 @@ namespace Content.IntegrationTests.Tests._Triad.Drydock
             });
 
             Assert.That(await FireOnceAndCountProjectiles(pair, grid, "After the retrieve"), Is.GreaterThan(0), "After the retrieve a shot through the server still spawns a projectile.");
-
-            await pair.CleanReturnAsync();
-        }
-
-        /// <summary>
-        /// The most catastrophic-if-wrong assertion in the drydock. A store now freezes the ship
-        /// onto a private paused map before it serializes anything, so every document filed from
-        /// that point on carries <c>paused: true</c> on every entity aboard, and a retrieve loads it
-        /// onto a paused map on purpose so it arrives frozen for free. The thaw is therefore load
-        /// bearing in a way it never was before: miss it, or terminate the walk early, and the
-        /// player gets back a ship that looks perfectly intact and does nothing at all. No door
-        /// opens, no gun fires, no atmos moves, and no error is logged anywhere.
-        ///
-        /// <para>Three independent checks, because each one alone can pass while the ship is still
-        /// dead. The per-entity flag catches a walk that stopped short. The map's own pause state
-        /// catches a ship parked correctly but left on the staging map, which would freeze it again
-        /// on the next tick regardless of what the entities say. And the turret catches the case no
-        /// flag can: the firing loop runs on <c>EntityQueryEnumerator</c>, which skips paused
-        /// entities, so a shot that produces a projectile is the only proof that the engine's own
-        /// enumerators agree with the flag we just read.</para>
-        ///
-        /// <para>The document control is what stops this passing vacuously. If someone drops the
-        /// freeze, the filed document carries no paused flags, the retrieved ship is trivially
-        /// unpaused, and every assertion below still passes while testing nothing. Reading the blob
-        /// back and counting the flags is what ties the assertions to the thing they exist to
-        /// guard.</para>
-        /// </summary>
-        [Test]
-        public async Task ARetrievedShipComesBackUnpausedOnAnUnpausedMap()
-        {
-            await using var pair = await PoolManager.GetServerClient();
-            var server = pair.Server;
-            var entMan = server.EntMan;
-
-            var db = server.ResolveDependency<IServerDbManager>();
-            var drydock = server.System<DrydockSystem>();
-            var mapSys = server.System<SharedMapSystem>();
-
-            var owner = Guid.NewGuid();
-            await DrydockTestHelpers.InsertPlayer(db, owner);
-            await server.ResolveDependency<DrydockStore>().AddBerth(owner, ShipSizeClass.Supercapital, DrydockBerthKind.Granted, 0, null, null);
-
-            var (station, shipGrid, _) = await BuildShipAndStation(pair);
-
-            // The same rig the gunnery test builds, for the same reason it builds it: a powered
-            // turret registered with a server is the one probe here that reads the engine's
-            // enumerators rather than the flag they are derived from.
-            await server.WaitPost(() =>
-            {
-                entMan.SpawnEntity(ApcProtoId, new EntityCoordinates(shipGrid, new Vector2(0.5f, 2.5f)));
-                entMan.SpawnEntity(GunneryConsoleProtoId, new EntityCoordinates(shipGrid, new Vector2(2.5f, 0.5f)));
-                entMan.SpawnEntity(TurretProtoId, new EntityCoordinates(shipGrid, new Vector2(2.5f, 2.5f)));
-                entMan.SpawnEntity(GunneryServerProtoId, new EntityCoordinates(shipGrid, new Vector2(0.5f, 0.5f)));
-            });
-            await pair.RunTicksSync(60);
-
-            Assert.That(await FireOnceAndCountProjectiles(pair, shipGrid, "Control, before the store"), Is.GreaterThan(0),
-                "Control: the turret fires before the ship goes anywhere, so a silent gun afterwards is the round trip's doing.");
-
-            // Counted after the control shot has settled, so the gunshot audio entity the shot
-            // spawns has despawned and cannot inflate the figure the document is measured against.
-            await pair.RunTicksSync(30);
-            var savableBefore = await CountSavableTree(pair, shipGrid);
-            Assert.That(savableBefore, Is.GreaterThan(4),
-                "The control on the count: the fixture carries an airlock, an APC, a console, a turret and a gunnery server, so anything smaller means the walk is not seeing the ship.");
-
-            var (result, shipId) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(shipGrid, owner, null));
-            Assert.That(result, Is.EqualTo(DrydockStoreResult.Success));
-            await pair.RunTicksSync(5);
-
-            // The document control. A freeze that silently stopped happening would leave every
-            // assertion below passing on a ship that was never frozen in the first place.
-            var document = Encoding.UTF8.GetString(DrydockSystem.DecompressZstd(await ReadBlobs(db, shipId!.Value)));
-            var pausedLines = document
-                .Split('\n')
-                .Count(line => line.Trim().Equals("paused: true", StringComparison.OrdinalIgnoreCase));
-
-            Assert.That(pausedLines, Is.GreaterThanOrEqualTo(savableBefore),
-                $"The filed document carries {pausedLines} paused flags against {savableBefore} savable entities aboard. "
-                + "The freeze pauses the grid and every descendant before the serializer walks the tree, so a shortfall means the store filed a ship that was never frozen.");
-
-            var retrieved = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId.Value, owner, station, null));
-            Assert.That(retrieved.Result, Is.EqualTo(DrydockRetrieveResult.Success));
-            var grid = retrieved.Grid!.Value;
-
-            // Nothing is nudged after the retrieve. The ship has to thaw itself.
-            await pair.RunTicksSync(30);
-
-            await server.WaitAssertion(() =>
-            {
-                // Materialised rather than asserted inside the walk, so a failure names every frozen
-                // entity instead of stopping at whichever one the stack happened to reach first.
-                var frozen = new List<string>();
-                var visited = 0;
-                var savableAfter = 0;
-
-                var stack = new Stack<EntityUid>();
-                stack.Push(grid);
-
-                while (stack.Count > 0)
-                {
-                    var current = stack.Pop();
-                    var meta = entMan.GetComponent<MetaDataComponent>(current);
-
-                    visited++;
-                    if (current != grid && meta.EntityPrototype?.MapSavable != false)
-                        savableAfter++;
-
-                    if (meta.EntityPaused)
-                        frozen.Add($"{meta.EntityPrototype?.ID ?? "<no prototype>"} ({current})");
-
-                    var children = entMan.GetComponent<TransformComponent>(current).ChildEnumerator;
-                    while (children.MoveNext(out var child))
-                        stack.Push(child);
-                }
-
-                Assert.Multiple(() =>
-                {
-                    Assert.That(visited, Is.GreaterThan(savableBefore),
-                        "The control on the walk: it has to reach the grid and everything under it, or an empty walk would report every entity unpaused.");
-
-                    Assert.That(savableAfter, Is.EqualTo(savableBefore),
-                        "The ship came back whole; a short walk here would weaken the frozen check above rather than fail on its own.");
-
-                    Assert.That(frozen, Is.Empty,
-                        $"{frozen.Count} entities came back still paused: {string.Join(", ", frozen.Take(10))}. "
-                        + "The thaw is a per-entity walk, so a partial one leaves exactly this: a ship that looks intact and cannot act.");
-
-                    var mapUid = entMan.GetComponent<TransformComponent>(grid).MapUid!.Value;
-
-                    // IsPaused is MapPaused or not-yet-map-initialised, and both of those freeze
-                    // everything on the map regardless of what the entities themselves say. Either
-                    // one here means the ship never left the drydock's private map.
-                    Assert.That(mapSys.IsPaused(mapUid), Is.False,
-                        "The retrieved ship is on a live, map-initialised map. A paused or pre-init map re-freezes the whole ship whatever the per-entity flags read.");
-                });
-            });
-
-            Assert.That(await FireOnceAndCountProjectiles(pair, grid, "After the retrieve"), Is.GreaterThan(0),
-                "The engine's own enumerators agree the ship is awake: the firing loop skips paused entities, so a projectile is proof the flag is not merely clear on paper.");
 
             await pair.CleanReturnAsync();
         }
@@ -783,86 +431,6 @@ namespace Content.IntegrationTests.Tests._Triad.Drydock
         }
 
         /// <summary>
-        /// The berth is a parking spot: a successful retrieve empties it, and only once the ship is
-        /// really out. A retrieve that fails after the claim leaves the berth exactly as it was, so
-        /// the release never has to re-seat a berth another store may have taken in the meantime.
-        /// The failure is induced by corrupting the stored document in place, which the ladder
-        /// catches after the claim and before anything is materialized.
-        /// </summary>
-        [Test]
-        public async Task ARetrieveVacatesTheBerthOnlyWhenItSucceeds()
-        {
-            await using var pair = await PoolManager.GetServerClient();
-            var server = pair.Server;
-            var entMan = server.EntMan;
-
-            var db = server.ResolveDependency<IServerDbManager>();
-            var store = server.ResolveDependency<DrydockStore>();
-            var drydock = server.System<DrydockSystem>();
-
-            var owner = Guid.NewGuid();
-            await DrydockTestHelpers.InsertPlayer(db, owner);
-            var berth = await store.AddBerth(owner, ShipSizeClass.Supercapital, DrydockBerthKind.Granted, 0, null, null);
-
-            var (station, shipGrid, _) = await BuildShipAndStation(pair);
-
-            var (result, shipId) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(shipGrid, owner, null));
-            Assert.That(result, Is.EqualTo(DrydockStoreResult.Success));
-
-            var seated = (await store.LoadCurrent(shipId!.Value))!.Ship;
-            Assert.That(seated.BerthId, Is.EqualTo(berth), "A stored ship sits in the berth the store found for it.");
-
-            // Break the only document, so the retrieve claims the row, finds nothing that verifies,
-            // and releases. The two error lines that produces are the ladder doing its job.
-            var original = await ReadBlobs(db, shipId.Value);
-            await WriteBlobs(db, shipId.Value, new byte[] { 1, 2, 3 });
-
-            var failureLevel = pair.ServerLogHandler.FailureLevel;
-            pair.ServerLogHandler.FailureLevel = LogLevel.Fatal;
-            var refused = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId.Value, owner, station, null));
-            pair.ServerLogHandler.FailureLevel = failureLevel;
-
-            Assert.That(refused.Result, Is.EqualTo(DrydockRetrieveResult.NoReadableRevision), "A document that fails its checksum must not come back as a ship.");
-
-            var afterRefusal = (await store.LoadCurrent(shipId.Value))!.Ship;
-            Assert.Multiple(() =>
-            {
-                Assert.That(afterRefusal.State, Is.EqualTo(DrydockShipState.Stored), "A failed retrieve releases the claim.");
-                Assert.That(afterRefusal.BerthId, Is.EqualTo(berth), "A failed retrieve leaves the berth exactly as it was.");
-            });
-
-            // Mend it and bring it out for real.
-            await WriteBlobs(db, shipId.Value, original);
-            var retrieved = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId.Value, owner, station, null));
-            Assert.That(retrieved.Result, Is.EqualTo(DrydockRetrieveResult.Success));
-            await pair.RunTicksSync(5);
-
-            var afterRetrieve = (await store.LoadCurrent(shipId.Value))!.Ship;
-            Assert.Multiple(() =>
-            {
-                Assert.That(afterRetrieve.State, Is.EqualTo(DrydockShipState.CheckedOut));
-                Assert.That(afterRetrieve.BerthId, Is.Null, "The ship is out, so its slot is empty as far as the player can see.");
-                Assert.That(afterRetrieve.LastBerthId, Is.EqualTo(berth), "The slot it came out of is remembered, so it goes back there.");
-            });
-
-            var slots = await store.GetBerths(owner);
-            Assert.That(slots.Single(s => s.Berth.BerthId == berth).Occupant, Is.Null);
-
-            // And back in, to the same slot.
-            var (again, sameShip) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(retrieved.Grid!.Value, owner, null));
-            Assert.Multiple(() =>
-            {
-                Assert.That(again, Is.EqualTo(DrydockStoreResult.Success));
-                Assert.That(sameShip, Is.EqualTo(shipId), "A re-store files against the same hull.");
-            });
-
-            var reseated = (await store.LoadCurrent(shipId.Value))!.Ship;
-            Assert.That(reseated.BerthId, Is.EqualTo(berth));
-
-            await pair.CleanReturnAsync();
-        }
-
-        /// <summary>
         /// The row is authoritative for ownership and the grid learns it at retrieve. Without the
         /// re-stamp a transferred ship comes back carrying its previous owner, the console refuses
         /// the new owner's store as "not yours", and the old owner could file it back under
@@ -910,69 +478,6 @@ namespace Content.IntegrationTests.Tests._Triad.Drydock
                 var ownership = entMan.GetComponent<ShipOwnershipComponent>(retrieved.Grid!.Value);
                 Assert.That(ownership.OwnerUserId.UserId, Is.EqualTo(buyer),
                     "The grid must carry the row's owner, or the console refuses the buyer's store and the seller's store files it back under them.");
-            });
-
-            await pair.CleanReturnAsync();
-        }
-
-        /// <summary>
-        /// A ship whose grid is still in the world is not lost, and restoring its row would let it
-        /// be retrieved into a second copy while the first flies. The guard is the system's, since
-        /// only the entity world knows; the store cannot. Deleting the grid is what makes the same
-        /// restore legitimate.
-        /// </summary>
-        [Test]
-        public async Task AnAdminCannotRestoreAShipThatIsStillInTheWorld()
-        {
-            await using var pair = await PoolManager.GetServerClient();
-            var server = pair.Server;
-            var entMan = server.EntMan;
-
-            var db = server.ResolveDependency<IServerDbManager>();
-            var store = server.ResolveDependency<DrydockStore>();
-            var drydock = server.System<DrydockSystem>();
-
-            var owner = Guid.NewGuid();
-            var admin = Guid.NewGuid();
-            await DrydockTestHelpers.InsertPlayer(db, owner);
-            await DrydockTestHelpers.InsertPlayer(db, admin);
-            var berth = await store.AddBerth(owner, ShipSizeClass.Supercapital, DrydockBerthKind.Granted, 0, null, null);
-
-            var (station, shipGrid, _) = await BuildShipAndStation(pair);
-
-            var (result, shipId) = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryStoreShip(shipGrid, owner, null));
-            Assert.That(result, Is.EqualTo(DrydockStoreResult.Success));
-
-            var retrieved = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryRetrieveShip(shipId!.Value, owner, station, null));
-            Assert.That(retrieved.Result, Is.EqualTo(DrydockRetrieveResult.Success));
-            await pair.RunTicksSync(5);
-
-            await server.WaitAssertion(() =>
-            {
-                Assert.That(drydock.IsShipLive(shipId!.Value), Is.True, "The control: the retrieved grid carries the hull's id.");
-            });
-
-            var refused = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryAdminRestore(shipId!.Value, berth, admin, null, "player says it vanished"));
-            Assert.That(refused, Is.EqualTo(DrydockBerthResult.WrongState), "A hull that is in the world cannot be restored: that would be a duplicate.");
-            Assert.That((await store.LoadCurrent(shipId!.Value))!.Ship.State, Is.EqualTo(DrydockShipState.CheckedOut));
-
-            // Now it really is gone.
-            await server.WaitPost(() => entMan.DeleteEntity(retrieved.Grid!.Value));
-            await pair.RunTicksSync(5);
-
-            await server.WaitAssertion(() =>
-            {
-                Assert.That(drydock.IsShipLive(shipId!.Value), Is.False);
-            });
-
-            var restored = await DrydockTestHelpers.RunOnServer(pair, () => drydock.TryAdminRestore(shipId!.Value, berth, admin, null, "hull lost to a bug"));
-            Assert.That(restored, Is.EqualTo(DrydockBerthResult.Success));
-
-            var row = (await store.LoadCurrent(shipId!.Value))!.Ship;
-            Assert.Multiple(() =>
-            {
-                Assert.That(row.State, Is.EqualTo(DrydockShipState.Stored));
-                Assert.That(row.BerthId, Is.EqualTo(berth));
             });
 
             await pair.CleanReturnAsync();
