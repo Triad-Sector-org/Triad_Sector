@@ -11,10 +11,8 @@ using Content.Shared._NF.Shipyard.Events;
 using Content.Shared._Triad.CCVar;
 using Content.Shared._Triad.Drydock;
 using Content.Shared._Triad.Shipyard.Save;
-using Content.Shared._Triad.ShipSize;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
-using Robust.Shared.Player;
 
 namespace Content.Server._NF.Shipyard.Systems;
 

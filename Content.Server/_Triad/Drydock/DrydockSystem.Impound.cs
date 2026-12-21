@@ -99,20 +99,18 @@ public sealed partial class DrydockSystem
     /// Moves every mind off the given hull from the store context
     /// </summary>
     /// <returns>How many were moved, for the log line and the audit reason.</returns>
-    private int EvictOrganicsAboard(DrydockStoreContext ctx)
+    private int EvictOrganicsAboard(DrydockStoreContext ctx,
+        EntityQuery<MobStateComponent> mobQuery,
+        EntityQuery<TransformComponent> xformQuery)
     {
         var gridUid = ctx.GridUid;
 
-        // The organics gate's own walk, collecting instead of stopping at the first: anything the
-        // gate would find and the eviction missed would refuse an impound at a gate with no refusal
-        // left, so the two share one predicate.
         var aboard = new List<EntityUid>();
-        _shipyard.FoundOrganics(gridUid, GetEntityQuery<MobStateComponent>(), GetEntityQuery<TransformComponent>(), aboard);
+        _shipyard.FoundOrganics(gridUid, mobQuery, xformQuery, aboard);
 
         if (aboard.Count == 0)
             return 0;
 
-        // One search per job, not per occupant: a crew of five deckhands shares one answer.
         var drops = new Dictionary<string, EntityCoordinates>();
 
         foreach (var uid in aboard)

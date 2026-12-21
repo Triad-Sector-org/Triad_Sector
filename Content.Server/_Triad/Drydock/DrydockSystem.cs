@@ -285,6 +285,8 @@ public sealed partial class DrydockSystem : EntitySystem
             if (HasHazardAboard(gridUid))
                 return new DrydockStoreOutcome(DrydockStoreResult.HazardAboard, null);
 
+            // First check for organics.
+            // Impounds move the mobs to a station instead of denying the save request
             if (GateOrganics(ctx, gridUid, mobQuery, xformQuery))
                 return new DrydockStoreOutcome(DrydockStoreResult.OrganicsAboard, null);
 
@@ -307,6 +309,8 @@ public sealed partial class DrydockSystem : EntitySystem
 
             ctx.ReturnTarget = FindDockedPartnerGrid(gridUid);
 
+            // Second organics check to really make sure nobody is on.
+            // This is probably unneeded
             if (GateOrganics(ctx, gridUid, mobQuery, xformQuery))
                 return new DrydockStoreOutcome(DrydockStoreResult.OrganicsAboard, null);
 
@@ -317,9 +321,6 @@ public sealed partial class DrydockSystem : EntitySystem
             await FreezeOntoStagingMap(gridUid, ctx.StagingMap.Value, slice);
             ctx.Frozen = true;
             GuardStoreResume(ctx);
-
-            if (GateOrganics(ctx, gridUid, mobQuery, xformQuery))
-                return new DrydockStoreOutcome(DrydockStoreResult.OrganicsAboard, null);
 
             MarkPhase(DrydockPhase.Freeze);
 
@@ -1343,7 +1344,10 @@ public sealed partial class DrydockSystem : EntitySystem
         EvictGhostsAboard(ctx);
 
         if (ctx.Impound != null)
-            ctx.Evicted += EvictOrganicsAboard(ctx);
+        {
+            ctx.Evicted += EvictOrganicsAboard(ctx, mobQuery, xformQuery);
+            return false;
+        }
 
         return _shipyard.FoundOrganics(gridUid, mobQuery, xformQuery) is not null;
     }
