@@ -54,7 +54,7 @@
 - type: entity
   parent: ComputerShipyard
   id: ComputerShipyardSellOnly
-  name: sell only shipyard console
+  name: sell-only shipyard console
   description: Used to sell and store shuttles.
   components:
   - type: ActivatableUI
