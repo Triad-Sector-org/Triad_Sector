@@ -142,6 +142,7 @@
 - type: roleLoadout
   id: JobMailCarrier
   groups:
+  - ContractorArmband
   - ContractorNeck
   - MailCarrierJumpsuit
   - ContractorGloves
@@ -223,6 +224,7 @@
 - type: roleLoadout
   id: JobDirectorOfCare
   groups:
+  - ContractorArmband
   - DocHead
   - DocNeck
   - DocJumpsuit
