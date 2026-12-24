@@ -154,7 +154,7 @@
     sprite: Clothing/Neck/Cloaks/goliathcloak.rsi
   - type: ToggleableClothing # Goobstation - Modsuits change
     clothingPrototypes:
-      neck: ClothingHeadHatHoodGoliathCloak
+      head: ClothingHeadHatHoodGoliathCloak
     requiredSlot:
     - neck
     slot: head
