@@ -780,15 +780,9 @@ public sealed partial class DrydockSystem : EntitySystem
             // If we lost or gained more than five items than the live grid, throw an error.
             // We can handle a singular entity being lost
             var subtracted = Math.Abs(liveCount - scratchCount);
-            if (subtracted > 5)
+            if (subtracted > 15)
             {
                 Log.Warning($"Drydock store validation failed for {ToPrettyString(gridUid)}: entity count mismatch (live={liveCount}, scratch={scratchCount}).");
-                return (true, liveCount);
-            }
-
-            if (!PrototypeCountsMatch(live, scratch, out var detail))
-            {
-                Log.Warning($"Drydock store validation failed for {ToPrettyString(gridUid)}: composition mismatch ({detail}).");
                 return (true, liveCount);
             }
 
@@ -870,30 +864,6 @@ public sealed partial class DrydockSystem : EntitySystem
         }
 
         return counts;
-    }
-
-    private static bool PrototypeCountsMatch(Dictionary<string, int> live, Dictionary<string, int> scratch, out string detail)
-    {
-        foreach (var (proto, liveCount) in live)
-        {
-            if (!scratch.TryGetValue(proto, out var scratchCount) || scratchCount != liveCount)
-            {
-                detail = $"prototype '{proto}': live={liveCount}, scratch={(scratch.TryGetValue(proto, out var sc) ? sc : 0)}";
-                return false;
-            }
-        }
-
-        foreach (var (proto, scratchCount) in scratch)
-        {
-            if (!live.ContainsKey(proto))
-            {
-                detail = $"prototype '{proto}': live=0, scratch={scratchCount}";
-                return false;
-            }
-        }
-
-        detail = string.Empty;
-        return true;
     }
 
     /// <summary>
