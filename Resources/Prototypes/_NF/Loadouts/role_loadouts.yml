@@ -169,6 +169,7 @@
   id: JobStationTrafficController
   groups:
   - StcHead
+  - ContractorArmband
   - ContractorNeck
   - StcJumpsuit
   - ContractorGloves
