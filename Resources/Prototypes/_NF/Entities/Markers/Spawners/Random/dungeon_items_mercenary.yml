@@ -481,7 +481,7 @@
     - CrateSecureMercenaryPrivateSecHardsuitMagBoots
     - CrateArmoryShotgunExpedition
     - CrateArmoryPistolsExpedition
-    - CrateArmoryEnergyGunExpedition
+#    - CrateArmoryEnergyGunExpedition Triad: Removes the Energy Gun from lootpools
 # Begin Mono Additions
     - CrateNanotrasenLootFilledT1
     - CrateNanotrasenLootFilledT1
