@@ -18,7 +18,12 @@
     - Back
     - suitStorage
   - type: AmmoCounter
+  - type: GunWieldBonus # Triad start: Removed the wield bonus, making the gun display its correct stats even when unwielded. Improved accuracy.
+    minAngle: 0
+    maxAngle: 0
   - type: Gun
+    minAngle: 0
+    maxAngle: 0.5 # Triad end
     fireRate: 0.75
     selectedMode: SemiAuto
     availableModes:
