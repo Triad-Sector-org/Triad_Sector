@@ -1,0 +1,40 @@
+# Author: Deox
+# Discord: deoxnirvislyfer_
+
+- type: vessel
+  id: Stalwart
+  parent: BaseVesselTdf
+  name: TDF Stalwart
+  description: Unleashed when the need of destruction is required, Stalwart is the only known class vessel within TDF that house TPC Scylla taken from Solarian ships during war. Due to high maintenance and few in number, the vessel only called by highest authority on district under TDF watch and each district only have limited amount of this vessels.
+  price: 270000
+  category: Medium
+  group: Security
+  access: Security
+  shuttlePath: /SharedMaps/_Triad/Shuttles/TDF/stalwart.yml
+  guidebookPage: Null
+  class:
+  - Frigate
+  engine:
+  - Plasma
+  addComponents:
+  - type: ShipSavingBlacklist
+
+- type: gameMap
+  id: Stalwart
+  mapName: 'Stalwart'
+  mapPath: /SharedMaps/_Triad/Shuttles/TDF/stalwart.yml
+  minPlayers: 0
+  stations:
+    stalwart:
+      stationProto: StandardTriadTdfVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Stalwart TDF{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          TdfEnforcer: [ 0, 0 ]
+
+
