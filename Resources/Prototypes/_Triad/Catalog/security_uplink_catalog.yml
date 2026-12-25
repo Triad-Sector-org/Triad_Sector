@@ -8,7 +8,7 @@
   categories: &weapons
   - UplinkSecurityWeapons
   conditions:
-  - !type:StoreWhitelistCondition
+  - &securityUplink !type:StoreWhitelistCondition
     whitelist:
       tags:
       - SecurityUplink
@@ -22,10 +22,7 @@
     TriadCommerceCredit: 40
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecuritySurgeryDuffel
@@ -38,15 +35,12 @@
   categories: &utility
     - UplinkSecurityUtility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-       - TdfMedic
-       - TdfLieutenant
-       - TdfChiefEnforcer
+  - *securityUplink
+  - !type:BuyerJobCondition
+    whitelist:
+     - TdfMedic
+     - TdfLieutenant
+     - TdfChiefEnforcer
 
 - type: listing
   id: UplinkSecurityPortableRecharger
@@ -57,10 +51,7 @@
     TriadCommerceCredit: 35
   categories: *utility
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityCash75000
@@ -72,10 +63,7 @@
     TriadCommerceCredit: 50
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 # Bulk ammo boxes
 - type: listing
@@ -89,10 +77,7 @@
   categories: &ammo
   - UplinkSecurityAmmo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityShotBeanbag
@@ -104,10 +89,7 @@
     TriadCommerceCredit: 1
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityShotSlug
@@ -119,10 +101,7 @@
     TriadCommerceCredit: 1
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBox46x30mm
@@ -133,10 +112,7 @@
     TriadCommerceCredit: 2
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBox68x52mm
@@ -147,10 +123,7 @@
     TriadCommerceCredit: 2
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBox8x65mmFMJ
@@ -161,10 +134,7 @@
     TriadCommerceCredit: 2
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 # Magazine boxes
 - type: listing
@@ -177,10 +147,7 @@
     TriadCommerceCredit: 2
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurity45ACPPistolMagazineRubber
@@ -192,10 +159,7 @@
     TriadCommerceCredit: 2
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurity45ACPSMGMagazine
@@ -207,10 +171,7 @@
     TriadCommerceCredit: 5
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurity45ACPSMGMagazineRubber
@@ -222,10 +183,7 @@
     TriadCommerceCredit: 5
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMagazine68x52mm
@@ -237,10 +195,7 @@
     TriadCommerceCredit: 5
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurity68x52MagazineRubber
@@ -252,10 +207,7 @@
     TriadCommerceCredit: 5
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMagazine8x65mmFMJ
@@ -267,10 +219,7 @@
     TriadCommerceCredit: 5
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMagazine185x76mmEMP
@@ -282,10 +231,7 @@
     TriadCommerceCredit: 25 # evil emp rounds
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityAmmoBundle185x76mm
@@ -297,10 +243,7 @@
     TriadCommerceCredit: 35 # Many boolet for enforcer friends :D
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityAmmoBundle23x75mmBeanbag
@@ -312,10 +255,7 @@
     TriadCommerceCredit: 10
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityTrackingDartsAmmo
@@ -327,10 +267,7 @@
     TriadCommerceCredit: 5
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityEmpGrenadeAmmo
@@ -342,10 +279,7 @@
     TriadCommerceCredit: 5
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing # Smaller radius than frag, but a more powerful explosion.
   id: UplinkSecurityThermobaricGrenadeAmmo
@@ -357,10 +291,7 @@
     TriadCommerceCredit: 15
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityFragGrenadeAmmo
@@ -372,10 +303,7 @@
     TriadCommerceCredit: 20
   categories: *ammo
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityTier0Voucher
@@ -390,10 +318,7 @@
   categories: &vouchers
   - UplinkSecurityVouchers
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityTierVoucher
@@ -407,10 +332,7 @@
     TriadCommerceCredit: 25
   categories: *vouchers
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityTier2Voucher
@@ -424,10 +346,7 @@
     TriadCommerceCredit: 40
   categories: *vouchers
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 # Misc
 - type: listing
@@ -439,10 +358,7 @@
     TriadCommerceCredit: 75
   categories: *utility
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityFactionLathe
@@ -453,10 +369,7 @@
     TriadCommerceCredit: 50
   categories: *utility
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkClothingOuterHardsuitTdf
@@ -469,10 +382,7 @@
   categories: &hardsuits
     - UplinkSecurityHardsuits
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkClothingOuterHardsuitTdfMedic
@@ -484,10 +394,7 @@
     TriadCommerceCredit: 15
   categories: *hardsuits
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkClothingOuterHardsuitTA29
@@ -499,10 +406,7 @@
     TriadCommerceCredit: 80
   categories: *hardsuits
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityEmitter
@@ -514,10 +418,7 @@
     TriadCommerceCredit: 40
   categories: *weapons
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityLaserCarbine
@@ -529,10 +430,7 @@
     TriadCommerceCredit: 2 # GARBAGE!!!
   categories: *weapons
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityDisablerSMG
@@ -544,10 +442,7 @@
     TriadCommerceCredit: 25 # STUNMETA!!!
   categories: *weapons
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityHolo
@@ -559,10 +454,7 @@
     TriadCommerceCredit: 1
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkForcefieldTDF
@@ -574,10 +466,7 @@
     TriadCommerceCredit: 55
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMagboots
@@ -589,10 +478,7 @@
     TriadCommerceCredit: 2
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkNfsdTechfab
@@ -604,10 +490,7 @@
     TriadCommerceCredit: 25
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMedicalAssembler
@@ -618,14 +501,11 @@
     TriadCommerceCredit: 8
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-       - TdfChiefEnforcer
-       - TdfMedic
+  - *securityUplink
+  - &isChiefOrMedic !type:BuyerJobCondition
+    whitelist:
+     - TdfChiefEnforcer
+     - TdfMedic
 
 - type: listing
   id: UplinkSecurityCompactDefibrillator
@@ -636,14 +516,8 @@
     TriadCommerceCredit: 15
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-       - TdfChiefEnforcer
-       - TdfMedic
+  - *securityUplink
+  - *isChiefOrMedic
 
 - type: listing
   id: UplinkSecuritySyringeCaseFilled
@@ -654,10 +528,7 @@
     TriadCommerceCredit: 25
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMechPulseRifle
@@ -669,10 +540,7 @@
     TriadCommerceCredit: 100
   categories: *weapons
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityHypo
@@ -684,14 +552,8 @@
     TriadCommerceCredit: 5
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-       - TdfChiefEnforcer
-       - TdfMedic
+  - *securityUplink
+  - *isChiefOrMedic
 
 - type: listing
   id: UplinkSecurityAmbuzol
@@ -703,10 +565,7 @@
     TriadCommerceCredit: 5
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMedkit
@@ -718,15 +577,12 @@
     TriadCommerceCredit: 20
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
-    - !type:BuyerJobCondition
-      whitelist:
-       - TdfChiefEnforcer
-       - TdfMedic
-       - TdfLieutenant
+  - *securityUplink
+  - !type:BuyerJobCondition
+    whitelist:
+     - TdfChiefEnforcer
+     - TdfMedic
+     - TdfLieutenant
 
 - type: listing
   id: UplinkSecurityTruncheon
@@ -738,10 +594,7 @@
     TriadCommerceCredit: 5
   categories: *weapons
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityHammer
@@ -753,10 +606,7 @@
     TriadCommerceCredit: 15
   categories: *weapons
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityTeleShield
@@ -768,10 +618,7 @@
     TriadCommerceCredit: 10
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityEnergyShield
@@ -783,10 +630,7 @@
     TriadCommerceCredit: 40
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityCash7500
@@ -798,10 +642,7 @@
     TriadCommerceCredit: 5
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecuritySmokeGrenadeBox
@@ -814,10 +655,7 @@
   categories: &explosives
     - UplinkSecurityExplosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityTeargasGrenadeBox
@@ -829,10 +667,7 @@
     TriadCommerceCredit: 10
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityFlashbangGrenadeBox
@@ -844,10 +679,7 @@
     TriadCommerceCredit: 5
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityStingerGrenadeBox
@@ -859,10 +691,7 @@
     TriadCommerceCredit: 5
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityEmpGrenadeBox
@@ -874,10 +703,7 @@
     TriadCommerceCredit: 5
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityExplosiveGrenadeBox
@@ -889,10 +715,7 @@
     TriadCommerceCredit: 15
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityIncendiaryGrenadeBox
@@ -904,10 +727,7 @@
     TriadCommerceCredit: 10
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityShrapnelGrenadeBox
@@ -919,10 +739,7 @@
     TriadCommerceCredit: 10
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBreachingChargesBox
@@ -934,10 +751,7 @@
     TriadCommerceCredit: 15
   categories: *explosives
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityHoverbikeNfsdFlatpack
@@ -949,10 +763,7 @@
     TriadCommerceCredit: 15
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityToolBundle
@@ -965,10 +776,7 @@
   categories: &bundles
   - UplinkSecurityBundles
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityPartBox
@@ -980,10 +788,7 @@
     TriadCommerceCredit: 30
   categories: *bundles
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityMK58Bundle
@@ -995,10 +800,7 @@
     TriadCommerceCredit: 2
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityStunBundle
@@ -1010,10 +812,7 @@
     TriadCommerceCredit: 2
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityVigilBundle
@@ -1025,10 +824,7 @@
     TriadCommerceCredit: 10
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityDrozdBundle
@@ -1040,10 +836,7 @@
     TriadCommerceCredit: 10
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityEnforcerBundle
@@ -1055,10 +848,7 @@
     TriadCommerceCredit: 15
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecuritySquireBundle
@@ -1070,10 +860,7 @@
     TriadCommerceCredit: 10
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBearsLegBundle
@@ -1085,10 +872,7 @@
     TriadCommerceCredit: 60
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBastionBundle
@@ -1100,10 +884,7 @@
     TriadCommerceCredit: 100
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBishopBundle
@@ -1115,10 +896,7 @@
     TriadCommerceCredit: 125
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityRiotBundle # The gun, not... an actual riot.
@@ -1130,10 +908,7 @@
     TriadCommerceCredit: 150
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityBombadierBundle
@@ -1145,10 +920,7 @@
     TriadCommerceCredit: 100 # Litol grenade launcher
   categories: *weapons
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecuritySpaceBladeSec
@@ -1160,10 +932,7 @@
     TriadCommerceCredit: 5
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 - type: listing
   id: UplinkSecurityContrabandForensicsModule
@@ -1175,10 +944,7 @@
     TriadCommerceCredit: 20
   categories: *utility
   conditions:
-    - !type:StoreWhitelistCondition
-      whitelist:
-        tags:
-          - SecurityUplink
+  - *securityUplink
 
 # PTL, LT, CE exclusive
 - type: listing
@@ -1191,11 +957,8 @@
     TriadCommerceCredit: 5
   categories: *utility
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
-  - !type:BuyerJobCondition
+  - *securityUplink
+  - &isChiefOrLtOrPTL !type:BuyerJobCondition
     whitelist:
     - TdfChiefEnforcer
     - TdfLieutenant
@@ -1211,12 +974,5 @@
     TriadCommerceCredit: 5
   categories: *utility
   conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - SecurityUplink
-  - !type:BuyerJobCondition
-    whitelist:
-    - TdfChiefEnforcer
-    - TdfLieutenant
-    - TdfPatrolTeamLeader
+  - *securityUplink
+  - *isChiefOrLtOrPTL
