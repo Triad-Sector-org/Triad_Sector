@@ -9,7 +9,7 @@
   - type: Projectile
     damage:
       types:
-        Structural: 20
+        Structural: 35    # Triad
         Blunt: 20
         Heat: 30
   - type: Sprite
@@ -24,7 +24,7 @@
     scale: 1
     shape: hexagon
   - type: TimedDespawn
-    lifetime: 3.5
+    lifetime: 4           # Triad: 1050m~ range 
   - type: PointLight
     radius: 3.5
     color: orange
@@ -39,11 +39,11 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
-    acceleration: 300
+    acceleration: 100   # Triad
     detectionRange: 500
     scanArc: 35
-    launchSpeed: 150
-    maxSpeed: 180
+    launchSpeed: 50     # Triad
+    maxSpeed: 350       # Triad
     trackDelay: 0.1
 
 # VANYK
@@ -72,7 +72,7 @@
     scale: 1.5
     shape: hexagon
   - type: TimedDespawn
-    lifetime: 4.5
+    lifetime: 5.5        # Triad: 1300m~ range
   - type: PointLight
     radius: 3.5
     color: orange
@@ -87,11 +87,11 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
-    acceleration: 200
-    detectionRange: 600
+    acceleration: 100    # Triad
+    detectionRange: 600  # Triad
     scanArc: 40
-    launchSpeed: 90
-    maxSpeed: 210
+    launchSpeed: 25      # Triad
+    maxSpeed: 400        # Triad
     trackDelay: 0.2
 
 # TOVEK
@@ -157,7 +157,7 @@
   - type: Projectile
     damage:
       types:
-        Structural: 200
+        Structural: 400    # Triad
         Blunt: 10
         Heat: 30
   - type: Sprite
@@ -172,7 +172,7 @@
     scale: 4
     shape: hexagon
   - type: TimedDespawn
-    lifetime: 15
+    lifetime: 6           # Triad: 770m~ range
   - type: PointLight
     radius: 5
     color: orange
@@ -187,11 +187,11 @@
   - type: MiningGatheringSoft
   - type: MiningGatheringHard
   - type: TargetSeeking
-    acceleration: 50
+    acceleration: 25      # Triad
     detectionRange: 600
     scanArc: 30
     launchSpeed: 25
-    maxSpeed: 30
+    maxSpeed: 200         # Triad
     trackDelay: 2
 
 # Pre-Fracture
