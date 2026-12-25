@@ -1,0 +1,39 @@
+# Author: Earthspiritio
+# discord: Earthspiritio
+# Notes: this ship has drones, and its own shipyard console
+
+- type: vessel
+  id: Nomad
+  parent: BaseVessel
+  name: LGO-ACTC Nomad
+  description: A carrier from LGO that houses cutter class ships that run akin to its own solar based systems, it likes to hide away from drones using its faraday room and silent running systems while its own Drones do all the work.
+  price: 1000000 # million
+  category: Capital
+  group: Military
+  shuttlePath: SharedMaps/_Triad/Shuttles/MIL/nomad.yml
+  guidebookPage: Null
+  class:
+  - Patrol
+  engine:
+  - Solar
+
+- type: gameMap
+  id: Nomad
+  mapName: 'LGO-ACTC Nomad'
+  mapPath: SharedMaps/_Triad/Shuttles/MIL/nomad.yml
+  minPlayers: 0
+  stations:
+    Nomad:
+      stationProto: StandardTriadExpedVessel
+      gridComponents:
+      - type: VesselInfo
+        description: "'Fighting fire with fire' using drones."
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: 'Nomad MIL{1}'
+          nameGenerator:
+            !type:NanotrasenNameGenerator
+            prefixCreator: '14'
+        - type: StationJobs
+          availableJobs:
+            Contractor: [ 0, 0 ]

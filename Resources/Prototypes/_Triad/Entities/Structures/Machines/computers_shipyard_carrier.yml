@@ -33,3 +33,17 @@
   - type: ShipRepairable
     repairTime: 35
     repairCost: 175
+
+# NOTE: this console is unanchorable, and is meant for the combat carrier: Nomad
+- type: entity
+  id: NomadCarrierComputer
+  parent: BaseCarrierComputer
+  name: nomad shipyard console
+  components:
+  - type: ShipRepairable
+    repairTime: 20
+    repairCost: 150
+  - type: ShipyardListing
+    shuttles:
+    - Swishbang
+    - Halberd

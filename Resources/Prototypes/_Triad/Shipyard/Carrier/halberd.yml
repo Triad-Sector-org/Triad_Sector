@@ -1,0 +1,34 @@
+# Author: Earthspiritio
+# Discord: Earthspiritio
+# Note: 1 of 2 Drones for the Nomad, this one is a Fighter craft
+
+- type: vessel
+  id: Halberd
+  parent: BaseVessel
+  name: LGO Halberd
+  description: A drone designed to chase after smaller, lightly armoured targets with its dual Draupnirs and main cannon.
+  price: 15000
+  category: Cutter
+  group: Custom
+  mapchecker_group_override: Shipyard  # Treat this as a Shipyard vessel for mapchecker purposes
+  shuttlePath: SharedMaps/_Triad/Shuttles/Carrier/halberd.yml
+  guidebookPage: Null
+  class:
+  - Patrol
+  engine:
+  - Solar
+
+- type: gameMap
+  id: Halberd
+  mapName: 'LGO Halberd'
+  mapPath: SharedMaps/_Triad/Shuttles/Carrier/halberd.yml
+  minPlayers: 0
+  stations:
+    Halberd:
+      stationProto: StandardTriadExpedVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Halberd MILD{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
