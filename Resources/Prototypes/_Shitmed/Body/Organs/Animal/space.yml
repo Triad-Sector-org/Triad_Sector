@@ -20,6 +20,7 @@
   parent: OrganAnimalHeart
   id: OrganGoliathHeart
   name: goliath heart
+  description: The still beating heart of a Goliath. It sits uncomfortably in the hand, moving more than the pulsing would allow for...
   components:
   - type: Organ
     onAdd:

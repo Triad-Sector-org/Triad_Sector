@@ -798,7 +798,7 @@
   parent: MaterialBase
   id: MaterialGoliathHide
   name: goliath hide plates
-  description: Pieces of a goliath's rocky hide, these might be able to make your suit a bit more durable to attack from the local fauna.
+  description: Pieces of a Goliath's chitinous hide. As valuable as it is resilient, it might be worth selling, or upping the resistance of your suit.
   suffix: Full
   components:
   - type: Sprite
@@ -809,7 +809,7 @@
   - type: StaticPrice
     price: 0
   - type: StackPrice
-    price: 1500
+    price: 3000
   - type: Appearance
   - type: Stack
     stackType: GoliathHide

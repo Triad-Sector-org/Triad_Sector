@@ -78,7 +78,7 @@
   copyright: "SKUBSTEP by Finket. Converted to mono OGG."
   source: "https://soundcloud.com/finket/skubstep-extended"
 
-- files: ["the_wizard_MONO.ogg"]
+- files: ["Goliath-01.ogg - Goliath-13.ogg"]
   license: "Custom"
-  copyright: "See attribution note in Resources/Audio/Lobby/attributions.yml. Converted to mono OGG."
-  source: "https://idlethumbs.bandcamp.com/track/the-wizard"
+  copyright: "Digital Extremes, sound snippets were from a boss in Warframe."
+  source: "https://wiki.warframe.com/w/Lieutenant_Lech_Kril/Quotes"

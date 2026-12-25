@@ -1,0 +1,22 @@
+# Goliath Sounds
+- type: emoteSounds
+  id: UnisexGoliath
+  params:
+    variation: 0.125
+  sounds:
+    Scream:
+      path: /Audio/_Triad/Effects/Goliath/Goliath-05.ogg
+    Laugh:
+      path: /Audio/_Triad/Effects/Goliath/Goliath-01.ogg
+    Gasp:
+      path: /Audio/_Triad/Effects/Goliath/Goliath-02.ogg
+    DefaultDeathgasp:
+      collection: MaleDeathGasp
+    Growl:
+      path: /Audio/_Triad/Effects/Goliath/Goliath-04.ogg
+    Hiss:
+      path: /Audio/_Triad/Effects/Goliath/Goliath-10.ogg
+    Trill:
+      path: /Audio/_Triad/Effects/Goliath/Goliath-02.ogg
+    Snarl:
+      path: /Audio/_Triad/Effects/Goliath/Goliath-08.ogg
