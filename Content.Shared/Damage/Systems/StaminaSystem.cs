@@ -360,11 +360,22 @@ public sealed partial class StaminaSystem : EntitySystem
         {
             // Just in case we have active but not stamina we'll check and account for it.
             if (!stamQuery.TryGetComponent(uid, out var comp) ||
-                comp.StaminaDamage <= 0f && !comp.Critical)
+                comp.StaminaDamage <= 0f && !comp.Critical && comp.ActiveDrains.Count == 0) // Triad
             {
                 RemComp<ActiveStaminaComponent>(uid);
                 continue;
             }
+
+            // Triad
+            if (comp.ActiveDrains.Count > 0)
+            {
+                var drain = 0f;
+                foreach (var (rate, _) in comp.ActiveDrains.Values)
+                    drain += rate;
+
+                TakeStaminaDamage(uid, drain * frameTime, comp, visual: false);
+            }
+            // Triad end
 
             // Shouldn't need to consider paused time as we're only iterating non-paused stamina components.
             var nextUpdate = comp.NextUpdate;
@@ -380,7 +391,8 @@ public sealed partial class StaminaSystem : EntitySystem
             }
 
             comp.NextUpdate += TimeSpan.FromSeconds(1f);
-            TakeStaminaDamage(uid, -comp.Decay, comp);
+            if (comp.ActiveDrains.Count == 0) // Triad harpy stamina damage
+                TakeStaminaDamage(uid, -comp.Decay, comp);
             Dirty(uid, comp);
         }
     }
