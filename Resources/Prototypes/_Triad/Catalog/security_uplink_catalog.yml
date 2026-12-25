@@ -1,5 +1,3 @@
-# FMC->TCC. TCC cost 5x - Triad
-
 - type: listing
   id: UplinkSecurityPeashooter
   name:  uplink-security-peashooter-name
@@ -296,7 +294,7 @@
   productEntity: BoxMagazine185x76mmEMP
   icon: { sprite: _Triad/Objects/Weapons/Guns/Ammunition/Magazines/18.5x76mm/18.5x76mm_magazine.rsi, state: emp }
   cost:
-    TriadCommerceCredit: 25 #evil emp rounds
+    TriadCommerceCredit: 25 # evil emp rounds
   categories:
   - UplinkSecurityAmmo
   conditions:
@@ -312,7 +310,7 @@
   productEntity: ClothingBackpackDuffelTdf185x76mmBundle
   icon: { sprite: _Triad/Objects/Weapons/Guns/Ammunition/Boxes/light_grenade_box.rsi, state: base }
   cost:
-    TriadCommerceCredit: 35 #Many boolet for enforcer friends :D
+    TriadCommerceCredit: 35 # Many boolet for enforcer friends :D
   categories:
   - UplinkSecurityAmmo
   conditions:
@@ -401,22 +399,6 @@
       tags:
       - SecurityUplink
 
-#- type: listing Move to SD uplink when that is added
-#  id: UplinkSecurityNavyOfficerSword
-#  name:  uplink-security-navyofficersword-name
-#  description: uplink-security-navyofficersword-desc
-#  productEntity: ClothingBeltSheathFilledNavy
-#  icon: { sprite: _Mono/Objects/Weapons/Melee/ccsabre.rsi, state: icon }
-#  cost:
-#    TriadCommerceCredit: 10
-#  categories:
-#    - UplinkSecurityWeapons
-#  conditions:
-#    - !type:StoreWhitelistCondition
-#      whitelist:
-#        tags:
-#          - SecurityUplink
-
 - type: listing
   id: UplinkSecurityTier0Voucher
   name:  uplink-security-tier-0-voucher-name
@@ -502,21 +484,6 @@
       tags:
       - SecurityUplink
 
-# - type: listing
-#   id: UplinkSecurityAuroraExosuit
-#   name:  uplink-exosuit-aurora-name
-#   description: uplink-exosuit-aurora-desc
-#   productEntity: ClothingOuterExosuitAurora
-#   cost:
-#     TriadCommerceCredit: 125
-#   categories:
-#   - UplinkSecurityHardsuits
-#   conditions:
-#   - !type:StoreWhitelistCondition
-#     whitelist:
-#       tags:
-#       - SecurityUplink
-
 - type: listing
   id: UplinkClothingOuterHardsuitTdf
   name: uplink-security-hardsuit-tdf-name
@@ -572,7 +539,7 @@
   productEntity: WeaponEmpEmitter
   icon: { sprite: _NF/Objects/Weapons/Guns/Projectiles/emp.rsi, state: icon }
   cost:
-    TriadCommerceCredit: 40 #Mono Emmiter price: From 1 to 3
+    TriadCommerceCredit: 40
   categories:
     - UplinkSecurityWeapons
   conditions:
@@ -649,7 +616,7 @@
   id: UplinkSecurityMagboots
   name:  uplink-security-magboots-name
   description: uplink-security-magboots-desc
-  productEntity: ClothingShoesBootsMagSecurityFilled # Mono
+  productEntity: ClothingShoesBootsMagSecurityFilled
   icon: { sprite: _NF/Clothing/Shoes/Boots/magboots-security.rsi, state: icon }
   cost:
     TriadCommerceCredit: 2
@@ -730,38 +697,6 @@
         tags:
           - SecurityUplink
 
-#- type: listing
-#  id: UplinkSecurityCombatPen
-#  name:  uplink-security-combat-pen-name
-#  description: uplink-security-combat-pen-desc
-#  productEntity: CombatMedipen
-#  icon: { sprite: Objects/Specific/Medical/medipen.rsi, state: morphen }
-#  cost:
-#    TriadCommerceCredit: 12
-#  categories:
-#    - UplinkSecurityUtility
-#  conditions:
-#    - !type:StoreWhitelistCondition
-#      whitelist:
-#        tags:
-#          - SecurityUplink
-
-#- type: listing TODO
-#  id: UplinkSecurityCyborgModule
-#  name:  uplink-security-cyborg-module-name
-#  description: uplink-security-cyborg-module-desc
-#  productEntity: BorgModuleSecurity
-#  icon: { sprite: Interface/Actions/actions_borg.rsi, state: syndicate-weapon-module }
-#  cost:
-#    TriadCommerceCredit: 50
-#  categories:
-#    - UplinkSecurityUtility
-#  conditions:
-#    - !type:StoreWhitelistCondition
-#      whitelist:
-#        tags:
-#          - SecurityUplink
-
 - type: listing
   id: UplinkSecurityMechPulseRifle
   name:  uplink-security-mechpulserifle-name
@@ -777,22 +712,6 @@
       whitelist:
         tags:
           - SecurityUplink
-
-#- type: listing
-#  id: UplinkSecurityThrusterKit
-#  name:  uplink-security-thrusterkit-name
-#  description: uplink-security-thrusterkit-desc
-#  productEntity: BoxT3SuperCapacitor
-#  icon: { sprite: Objects/Storage/boxes.rsi, state: box}
-#  cost:
-#    TriadCommerceCredit: 20
-#  categories:
-#    - UplinkSecurityBundles
-#  conditions:
-#    - !type:StoreWhitelistCondition
-#      whitelist:
-#        tags:
-#          - SecurityUplink
 
 - type: listing
   id: UplinkSecurityHypo
@@ -835,7 +754,7 @@
   name:  uplink-security-medkit-name
   description: uplink-security-medkit-desc
   productEntity: MedkitCombatFilled
-  icon: { sprite: _NF/Objects/Specific/Medical/firstaidkits.rsi, state: blackkit } # Frontier: _NF prefix
+  icon: { sprite: _NF/Objects/Specific/Medical/firstaidkits.rsi, state: blackkit }
   cost:
     TriadCommerceCredit: 20
   categories:
@@ -866,23 +785,6 @@
       whitelist:
         tags:
           - SecurityUplink
-
-# Mono
-#- type: listing
-#  id: UplinkSecurityCaptainSword
-#  name:  uplink-security-captainsword-name
-#  description: uplink-security-captainsword-desc
-#  productEntity: ClothingBeltSheathFilled
-#  icon: { sprite: Objects/Weapons/Melee/captain_sabre.rsi, state: icon }
-#  cost:
-#    TriadCommerceCredit: 10 #From 10 to 2
-#  categories:
-#    - UplinkSecurityWeapons
-#  conditions:
-#    - !type:StoreWhitelistCondition
-#      whitelist:
-#        tags:
-#          - SecurityUplink
 
 - type: listing
   id: UplinkSecurityHammer
@@ -936,7 +838,7 @@
   id: UplinkSecurityCash7500
   name: uplink-security-cash7500-name
   description: uplink-security-cash7500-desc
-  productEntity: SpaceCash7500 # Mono: Changed the exchange rate from 1000 to 5000 to 7500
+  productEntity: SpaceCash7500
   icon: { sprite: Objects/Economy/cash.rsi, state: cash_1000000 }
   cost:
     TriadCommerceCredit: 5
@@ -957,7 +859,7 @@
   cost:
     TriadCommerceCredit: 5
   categories:
-    - UplinkSecurityExplosives # Moved to Explosives - Mono
+    - UplinkSecurityExplosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -973,7 +875,7 @@
   cost:
     TriadCommerceCredit: 10
   categories:
-    - UplinkSecurityExplosives # Moved to Explosives - Mono
+    - UplinkSecurityExplosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -989,7 +891,7 @@
   cost:
     TriadCommerceCredit: 5
   categories:
-    - UplinkSecurityExplosives # Moved to Explosives - Mono
+    - UplinkSecurityExplosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1005,7 +907,7 @@
   cost:
     TriadCommerceCredit: 5
   categories:
-    - UplinkSecurityExplosives # Moved to Explosives - Mono
+    - UplinkSecurityExplosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1051,7 +953,7 @@
   productEntity: BoxIncendiaryGrenadesNfsd
   icon: { sprite: Objects/Weapons/Grenades/pyrogrenade.rsi, state: icon}
   cost:
-    TriadCommerceCredit: 10 # Mono 3->2
+    TriadCommerceCredit: 10
   categories:
     - UplinkSecurityExplosives
   conditions:
@@ -1307,7 +1209,7 @@
   productEntity: WeaponCaseTDFLongBombadier
   icon: { sprite: _Triad/Objects/Weapons/Guns/Shotgun/hzd_bombadier.rsi, state: icon }
   cost:
-    TriadCommerceCredit: 100 #Litol grenade launcher
+    TriadCommerceCredit: 100 # Litol grenade launcher
   categories:
   - UplinkSecurityWeapons
   conditions:
