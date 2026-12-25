@@ -16,7 +16,7 @@
   - TdfCadetPda
   - ContractorWallet
   - ContractorCartridge
-  - ContractorEncryptionKey
+  - TdfEncryptionKey
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -45,7 +45,7 @@
   - TdfPda
   - ContractorWallet
   - ContractorCartridge
-  - ContractorEncryptionKey
+  - TdfEncryptionKey
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -75,7 +75,7 @@
   - TdfMedicPDA
   - ContractorWallet
   - ContractorCartridge
-  - ContractorEncryptionKey
+  - TdfEncryptionKey
   - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
@@ -104,7 +104,7 @@
   - TdfPatrolTeamLeaderPda
   - ContractorWallet
   - ContractorCartridge
-  - ContractorEncryptionKey
+  - TdfEncryptionKey
   - ContractorFun
   - SeniorOfficerTrinkets
   - ContractorBureaucracy
@@ -133,7 +133,7 @@
   - TdfLieutenantPda
   - ContractorWallet
   - ContractorCartridge
-  - ContractorEncryptionKey
+  - TdfEncryptionKey
   - ContractorFun
   - SeniorOfficerTrinkets
   - ContractorBureaucracy
@@ -164,7 +164,7 @@
   - ContractorWallet
   - ContractorCartridge
   - ContractorFun
-  - ContractorEncryptionKey
+  - TdfEncryptionKey
   - SeniorOfficerTrinkets
   - ContractorBureaucracy
   - NfsdSpeciesSpecific
