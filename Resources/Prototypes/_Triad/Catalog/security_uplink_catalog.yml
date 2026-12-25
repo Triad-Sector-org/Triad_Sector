@@ -5,8 +5,7 @@
   productEntity: WeaponPlasmaPSHTR
   cost:
     TriadCommerceCredit: 35
-  categories: &weapons
-  - UplinkSecurityWeapons
+  categories: &weapons [ UplinkSecurityWeapons ]
   conditions:
   - &securityUplink !type:StoreWhitelistCondition
     whitelist:
@@ -32,8 +31,7 @@
   icon: { sprite: Objects/Specific/Medical/Surgery/scalpel.rsi, state: laser }
   cost:
     TriadCommerceCredit: 20
-  categories: &utility
-    - UplinkSecurityUtility
+  categories: &utility [ UplinkSecurityUtility ]
   conditions:
   - *securityUplink
   - !type:BuyerJobCondition
@@ -74,8 +72,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi, state: lethal }
   cost:
     TriadCommerceCredit: 1
-  categories: &ammo
-  - UplinkSecurityAmmo
+  categories: &ammo [ UplinkSecurityAmmo ]
   conditions:
   - *securityUplink
 
@@ -315,8 +312,7 @@
     state: tier_0 }
   cost:
     TriadCommerceCredit: 15
-  categories: &vouchers
-  - UplinkSecurityVouchers
+  categories: &vouchers [ UplinkSecurityVouchers ]
   conditions:
   - *securityUplink
 
@@ -379,8 +375,7 @@
   icon: { sprite: _Triad/Clothing/OuterClothing/Hardsuits/tdf-ta21.rsi, state: icon }
   cost:
     TriadCommerceCredit: 15
-  categories: &hardsuits
-    - UplinkSecurityHardsuits
+  categories: &hardsuits [ UplinkSecurityHardsuits ]
   conditions:
   - *securityUplink
 
@@ -652,8 +647,7 @@
   icon: { sprite: Objects/Weapons/Grenades/smoke.rsi, state: icon}
   cost:
     TriadCommerceCredit: 5
-  categories: &explosives
-    - UplinkSecurityExplosives
+  categories: &explosives [ UplinkSecurityExplosives ]
   conditions:
   - *securityUplink
 
@@ -773,8 +767,7 @@
   icon: { sprite: _Triad/Clothing/Back/Duffels/tdf.rsi, state: icon }
   cost:
     TriadCommerceCredit: 15
-  categories: &bundles
-  - UplinkSecurityBundles
+  categories: &bundles [ UplinkSecurityBundles ]
   conditions:
   - *securityUplink
 
