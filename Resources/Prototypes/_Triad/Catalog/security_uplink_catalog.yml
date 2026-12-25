@@ -5,7 +5,7 @@
   productEntity: WeaponPlasmaPSHTR
   cost:
     TriadCommerceCredit: 35
-  categories:
+  categories: &weapons
   - UplinkSecurityWeapons
   conditions:
   - !type:StoreWhitelistCondition
@@ -20,8 +20,7 @@
   productEntity: EnergySwordNfsd
   cost:
     TriadCommerceCredit: 40
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -36,7 +35,7 @@
   icon: { sprite: Objects/Specific/Medical/Surgery/scalpel.rsi, state: laser }
   cost:
     TriadCommerceCredit: 20
-  categories:
+  categories: &utility
     - UplinkSecurityUtility
   conditions:
     - !type:StoreWhitelistCondition
@@ -56,8 +55,7 @@
   productEntity: PortableRecharger
   cost:
     TriadCommerceCredit: 35
-  categories:
-  - UplinkSecurityUtility
+  categories: *utility
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -72,8 +70,7 @@
   icon: { sprite: _NF/Objects/Economy/cash.rsi, state: cash_100000 }
   cost:
     TriadCommerceCredit: 50
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -89,7 +86,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi, state: lethal }
   cost:
     TriadCommerceCredit: 1
-  categories:
+  categories: &ammo
   - UplinkSecurityAmmo
   conditions:
   - !type:StoreWhitelistCondition
@@ -105,8 +102,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi, state: beanbag }
   cost:
     TriadCommerceCredit: 1
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -121,8 +117,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/12_gauge.rsi, state: slug }
   cost:
     TriadCommerceCredit: 1
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -136,8 +131,7 @@
   productEntity: AmmoBox46x30mmBigFMJ
   cost:
     TriadCommerceCredit: 2
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -151,8 +145,7 @@
   productEntity: AmmoBox68x52mmCaselessBig
   cost:
     TriadCommerceCredit: 2
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -166,8 +159,7 @@
   productEntity: AmmoBox8x65mmSKR
   cost:
     TriadCommerceCredit: 2
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -183,8 +175,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/45_ACP/45_ACP_pistol_mag.rsi, state: base }
   cost:
     TriadCommerceCredit: 2
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -199,8 +190,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/45_ACP/45_ACP_pistol_mag.rsi, state: rubber }
   cost:
     TriadCommerceCredit: 2
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -215,8 +205,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/45_ACP/45_ACP_smg_mag.rsi, state: base }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -231,8 +220,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/45_ACP/45_ACP_smg_mag.rsi, state: rubber }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -247,8 +235,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/6.35x40mm_caseless/6.35x40mm_caseless_rifle_mag.rsi, state: red }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -263,8 +250,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/6.35x40mm_caseless/6.35x40mm_caseless_rifle_mag.rsi, state: base }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -279,8 +265,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/8x65mm/8x65mm.rsi, state: base }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -295,8 +280,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/Ammunition/Magazines/18.5x76mm/18.5x76mm_magazine.rsi, state: emp }
   cost:
     TriadCommerceCredit: 25 # evil emp rounds
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -311,8 +295,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/Ammunition/Boxes/light_grenade_box.rsi, state: base }
   cost:
     TriadCommerceCredit: 35 # Many boolet for enforcer friends :D
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -327,8 +310,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Boxes/4_gauge.rsi, state: beanbag }
   cost:
     TriadCommerceCredit: 10
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -343,8 +325,7 @@
   icon: { sprite: _NF/Objects/Weapons/Guns/Projectiles/tracking_dart.rsi, state: icon }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -359,8 +340,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: emp }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -375,8 +355,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: blast }
   cost:
     TriadCommerceCredit: 15
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -391,8 +370,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi, state: frag }
   cost:
     TriadCommerceCredit: 20
-  categories:
-  - UplinkSecurityAmmo
+  categories: *ammo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -409,7 +387,7 @@
     state: tier_0 }
   cost:
     TriadCommerceCredit: 15
-  categories:
+  categories: &vouchers
   - UplinkSecurityVouchers
   conditions:
     - !type:StoreWhitelistCondition
@@ -427,8 +405,7 @@
     state: tier_1 }
   cost:
     TriadCommerceCredit: 25
-  categories:
-  - UplinkSecurityVouchers
+  categories: *vouchers
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -445,8 +422,7 @@
     state: tier_2 }
   cost:
     TriadCommerceCredit: 40
-  categories:
-  - UplinkSecurityVouchers
+  categories: *vouchers
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -461,8 +437,7 @@
   productEntity: RDServerTDFFlatpack
   cost:
     TriadCommerceCredit: 75
-  categories:
-  - UplinkSecurityUtility
+  categories: *utility
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -476,8 +451,7 @@
   productEntity: FactionLatheFlatpack
   cost:
     TriadCommerceCredit: 50
-  categories:
-  - UplinkSecurityUtility
+  categories: *utility
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -492,7 +466,7 @@
   icon: { sprite: _Triad/Clothing/OuterClothing/Hardsuits/tdf-ta21.rsi, state: icon }
   cost:
     TriadCommerceCredit: 15
-  categories:
+  categories: &hardsuits
     - UplinkSecurityHardsuits
   conditions:
     - !type:StoreWhitelistCondition
@@ -508,8 +482,7 @@
   icon: { sprite: _Triad/Clothing/OuterClothing/Hardsuits/tdf-ta21m.rsi, state: icon }
   cost:
     TriadCommerceCredit: 15
-  categories:
-    - UplinkSecurityHardsuits
+  categories: *hardsuits
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -524,8 +497,7 @@
   icon: { sprite: _Triad/Clothing/OuterClothing/Hardsuits/tdf-ta29.rsi, state: icon }
   cost:
     TriadCommerceCredit: 80
-  categories:
-    - UplinkSecurityHardsuits
+  categories: *hardsuits
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -540,8 +512,7 @@
   icon: { sprite: _NF/Objects/Weapons/Guns/Projectiles/emp.rsi, state: icon }
   cost:
     TriadCommerceCredit: 40
-  categories:
-    - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -556,8 +527,7 @@
   icon: { sprite: Objects/Weapons/Guns/Battery/laser_gun.rsi, state: icon }
   cost:
     TriadCommerceCredit: 2 # GARBAGE!!!
-  categories:
-    - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -572,8 +542,7 @@
   icon: { sprite: Objects/Weapons/Guns/Battery/disabler_smg.rsi, state: base }
   cost:
     TriadCommerceCredit: 25 # STUNMETA!!!
-  categories:
-    - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -588,8 +557,7 @@
   icon: { sprite: _NF/Objects/Devices/Holoprojectors/nfsd.rsi, state: icon }
   cost:
     TriadCommerceCredit: 1
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -604,8 +572,7 @@
   icon: { sprite: _NF/Objects/Devices/Holoprojectors/nfsd.rsi, state: icon }
   cost:
     TriadCommerceCredit: 55
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -620,8 +587,7 @@
   icon: { sprite: _NF/Clothing/Shoes/Boots/magboots-security.rsi, state: icon }
   cost:
     TriadCommerceCredit: 2
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -636,8 +602,7 @@
   icon: { sprite: _NF/Objects/Misc/module.rsi, state: nfsd }
   cost:
     TriadCommerceCredit: 25
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -651,8 +616,7 @@
   productEntity: MedicalAssemblerFlatpack
   cost:
     TriadCommerceCredit: 8
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -670,8 +634,7 @@
   productEntity: DefibrillatorCompact
   cost:
     TriadCommerceCredit: 15
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -689,8 +652,7 @@
   productEntity: SyringeCaseAltFilled
   cost:
     TriadCommerceCredit: 25
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -705,8 +667,7 @@
   icon: { sprite: Objects/Specific/Mech/mecha_equipment.rsi, state: mecha_pulse }
   cost:
     TriadCommerceCredit: 100
-  categories:
-    - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -721,8 +682,7 @@
   icon: { sprite: _NF/Objects/Specific/Medical/hypobrigmedic.rsi, state: hypo }
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -741,8 +701,7 @@
   icon: { sprite: Objects/Specific/Chemistry/syringe.rsi, state: syringe_base0 }
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -757,8 +716,7 @@
   icon: { sprite: _NF/Objects/Specific/Medical/firstaidkits.rsi, state: blackkit }
   cost:
     TriadCommerceCredit: 20
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -778,8 +736,7 @@
   icon: { sprite: Objects/Weapons/Melee/truncheon.rsi, state: icon }
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -794,8 +751,7 @@
   icon: { sprite: Nyanotrasen/Objects/Weapons/Melee/breaching_hammer.rsi, state: icon }
   cost:
     TriadCommerceCredit: 15
-  categories:
-    - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -810,8 +766,7 @@
   icon: { sprite: Objects/Weapons/Melee/teleriot_shield.rsi, state: teleriot-on }
   cost:
     TriadCommerceCredit: 10
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -826,8 +781,7 @@
   icon: { sprite: _NF/Objects/Weapons/Melee/e_shield.rsi, state: eshield-on }
   cost:
     TriadCommerceCredit: 40
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -842,8 +796,7 @@
   icon: { sprite: Objects/Economy/cash.rsi, state: cash_1000000 }
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -858,7 +811,7 @@
   icon: { sprite: Objects/Weapons/Grenades/smoke.rsi, state: icon}
   cost:
     TriadCommerceCredit: 5
-  categories:
+  categories: &explosives
     - UplinkSecurityExplosives
   conditions:
     - !type:StoreWhitelistCondition
@@ -874,8 +827,7 @@
   icon: { sprite: Objects/Weapons/Grenades/tear_gas.rsi, state: icon}
   cost:
     TriadCommerceCredit: 10
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -890,8 +842,7 @@
   icon: { sprite: Objects/Weapons/Grenades/flashbang.rsi, state: icon}
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -906,8 +857,7 @@
   icon: { sprite: Objects/Weapons/Grenades/stingergrenade.rsi, state: icon}
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -922,8 +872,7 @@
   icon: { sprite: Objects/Weapons/Grenades/empgrenade.rsi, state: icon}
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -938,8 +887,7 @@
   icon: { sprite: Objects/Weapons/Grenades/grenade.rsi, state: icon}
   cost:
     TriadCommerceCredit: 15
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -954,8 +902,7 @@
   icon: { sprite: Objects/Weapons/Grenades/pyrogrenade.rsi, state: icon}
   cost:
     TriadCommerceCredit: 10
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -970,8 +917,7 @@
   icon: { sprite: Objects/Weapons/Grenades/shrapnelgrenade.rsi, state: icon}
   cost:
     TriadCommerceCredit: 10
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -986,8 +932,7 @@
   icon: { sprite: _DV/Objects/Weapons/Bombs/breaching.rsi, state: icon}
   cost:
     TriadCommerceCredit: 15
-  categories:
-    - UplinkSecurityExplosives
+  categories: *explosives
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1002,8 +947,7 @@
   icon: { sprite: _NF/Objects/Vehicles/hoverbike.rsi, state: vehicle }
   cost:
     TriadCommerceCredit: 15
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1018,7 +962,7 @@
   icon: { sprite: _Triad/Clothing/Back/Duffels/tdf.rsi, state: icon }
   cost:
     TriadCommerceCredit: 15
-  categories:
+  categories: &bundles
   - UplinkSecurityBundles
   conditions:
   - !type:StoreWhitelistCondition
@@ -1034,8 +978,7 @@
   icon: { sprite: _Triad/Interface/Uplink/super_component_bundle.rsi, state: icon }
   cost:
     TriadCommerceCredit: 30
-  categories:
-  - UplinkSecurityBundles
+  categories: *bundles
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1050,8 +993,7 @@
   icon: { sprite: Objects/Weapons/Guns/Pistols/mk58.rsi, state: icon }
   cost:
     TriadCommerceCredit: 2
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1066,8 +1008,7 @@
   icon: { sprite: Objects/Weapons/Guns/Battery/disabler.rsi, state: base }
   cost:
     TriadCommerceCredit: 2
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1082,8 +1023,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/Rifles/vigil.rsi, state: icon }
   cost:
     TriadCommerceCredit: 10
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1098,8 +1038,7 @@
   icon: { sprite: _Mono/Objects/Weapons/Guns/SMGs/drozd.rsi, state: icon }
   cost:
     TriadCommerceCredit: 10
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1114,8 +1053,7 @@
   icon: { sprite: Objects/Weapons/Guns/Shotguns/enforcer.rsi, state: icon }
   cost:
     TriadCommerceCredit: 15
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1130,8 +1068,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/SMGs/squire.rsi, state: icon }
   cost:
     TriadCommerceCredit: 10
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1146,8 +1083,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/Launchers/bears_leg.rsi, state: icon }
   cost:
     TriadCommerceCredit: 60
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1162,8 +1098,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/Shotgun/tdf_doublebarrel.rsi, state: icon }
   cost:
     TriadCommerceCredit: 100
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1178,8 +1113,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/Rifles/bishop.rsi, state: icon }
   cost:
     TriadCommerceCredit: 125
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1194,8 +1128,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/LMGs/tdf_riot/riot-icon.rsi, state: icon }
   cost:
     TriadCommerceCredit: 150
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1210,8 +1143,7 @@
   icon: { sprite: _Triad/Objects/Weapons/Guns/Shotgun/hzd_bombadier.rsi, state: icon }
   cost:
     TriadCommerceCredit: 100 # Litol grenade launcher
-  categories:
-  - UplinkSecurityWeapons
+  categories: *weapons
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1226,8 +1158,7 @@
   icon: { sprite: _NF/Objects/Fun/spaceblade.rsi, state: secblade }
   cost:
     TriadCommerceCredit: 5
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1242,8 +1173,7 @@
   icon: { sprite: _NF/Objects/Devices/cartridge.rsi, state: contraband_forensics }
   cost:
     TriadCommerceCredit: 20
-  categories:
-    - UplinkSecurityUtility
+  categories: *utility
   conditions:
     - !type:StoreWhitelistCondition
       whitelist:
@@ -1259,8 +1189,7 @@
   icon: { sprite: Objects/Storage/boxes.rsi, state: box }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityUtility
+  categories: *utility
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1280,8 +1209,7 @@
   icon: { sprite: _Triad/Objects/Devices/encryption_keys.rsi, state: tdf_all_label }
   cost:
     TriadCommerceCredit: 5
-  categories:
-  - UplinkSecurityUtility
+  categories: *utility
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
