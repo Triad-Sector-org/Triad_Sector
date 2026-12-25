@@ -113,3 +113,13 @@
 # Safety deposit
 - type: Tag
   id: SafetyDepositBox
+
+# Goliath Mask parts
+- type: Tag
+  id: GoliathMaskCloakPart
+
+- type: Tag
+  id: GoliathMaskXenoPart
+
+- type: Tag
+  id: GoliathMaskIntercomPart
