@@ -57,11 +57,12 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     [Dependency] private UseDelaySystem _useDelay = default!;
     [Dependency] private ContrabandPermitSystem _contrabandPermit = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IChatManager _chat = default!;
 
     [Dependency] private EntityQuery<StorageComponent> _storageQuery;
     [Dependency] private EntityQuery<ContainerManagerComponent> _containerManagerQuery;
     [Dependency] private EntityQuery<ContrabandPermitItemComponent> _contrabandPermitItemQuery;
-    [Dependency] private IChatManager _chat = default!; // triad admin logging for lost items
 
     public override void Initialize()
     {
@@ -185,13 +186,13 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
     // Triad Start : Get all available box types instead of hardcoded
     private List<BoxTypeInfo> GetAvailableBoxTypes()
     {
-        var boxTypes = new List<BoxTypeInfo>();
+        _boxTypes = new();
 
         foreach (var proto in _prototypeManager.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.TryGetComponent<SafetyDepositBoxComponent>(out var boxComponent))
+            if (proto.TryComp<SafetyDepositBoxComponent>(out var boxComponent, _factory))
             {
-                boxTypes.Add(new BoxTypeInfo(
+                _boxTypes.Add(new BoxTypeInfo(
                     proto.ID,
                     proto.Name,
                     proto.Description ?? "",
@@ -201,9 +202,9 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         }
 
         // Sort by cost ascending
-        boxTypes.Sort((a, b) => a.Cost.CompareTo(b.Cost));
+        _boxTypes.Sort((a, b) => a.Cost.CompareTo(b.Cost));
 
-        return boxTypes;
+        return _boxTypes;
     }
     // Triad End
 
