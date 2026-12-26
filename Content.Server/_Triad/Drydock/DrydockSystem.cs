@@ -58,9 +58,11 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Construction.Components;
 using Content.Server.Power.Components;
 using Content.Server.RoundEnd;
+using Content.Shared._Common.Consent;
 using Content.Shared.Anomaly;
 using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Fluids.Components;
+using Content.Shared.Mind.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Robust.Shared.Physics;
@@ -1133,8 +1135,8 @@ public sealed partial class DrydockSystem : EntitySystem
                 permitHolderMind = operatorMind;
         }
 
-        // One walk for both rules. A permitted item is judged by its permit alone, whichever way
-        // that goes; anything else that is marked goes.
+        // Check if the item has a permit or saving contraband. Invalid permit items are deleted.
+        // Unpermitted items without the saving contraband component are not deleted.
         foreach (var uid in _fidelity.GridTreeList(ctx.GridUid))
         {
             if (TryComp<ContrabandPermitItemComponent>(uid, out var permit))
@@ -1146,6 +1148,10 @@ public sealed partial class DrydockSystem : EntitySystem
             {
                 doomed.Add(uid);
             }
+
+            // Never save any entities with a mind
+            if (HasComp<ConsentComponent>(uid) || HasComp<MindContainerComponent>(uid))
+                doomed.Add(uid);
         }
 
         var count = 0;
