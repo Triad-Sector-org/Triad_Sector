@@ -16,6 +16,7 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using System.Numerics;
+using Content.Shared._Funkystation.WallStains; // Funky Wall Stains
 
 namespace Content.Server.Chemistry.EntitySystems
 {
@@ -41,10 +42,21 @@ namespace Content.Server.Chemistry.EntitySystems
         {
             if (!EntityManager.TryGetComponent(entity.Owner, out SolutionContainerManagerComponent? contents)) return;
 
+            // Funky Wall Stains - did the vapor hit a solid wall?
+            var hitWall = (args.OtherFixture.CollisionLayer & (int)CollisionGroup.Impassable) != 0
+                          && args.OtherFixture.Hard;
+
             foreach (var (_, soln) in _solutionContainerSystem.EnumerateSolutions((entity.Owner, contents)))
             {
                 var solution = soln.Comp.Solution;
                 _reactive.DoEntityReaction(args.OtherEntity, solution, ReactionMethod.Touch);
+
+                // Funky Wall Stains - splash the wall with the vapor's contents (a copy is fine, the vapor is deleted)
+                if (hitWall && solution.Volume > 0)
+                {
+                    var splashEv = new SplashOnWallEvent(Transform(entity.Owner).Coordinates, solution.Clone());
+                    RaiseLocalEvent(ref splashEv);
+                }
             }
 
             // Check for collision with a impassable object (e.g. wall) and stop

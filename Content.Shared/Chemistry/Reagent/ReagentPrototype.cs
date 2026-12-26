@@ -159,6 +159,12 @@ namespace Content.Shared.Chemistry.Reagent
         public int Flammability = 0;
         // Triad end
 
+        /// <summary>
+        /// Funky - If true, this reagent acts as its own oxidizer and can burn in vacuums or oxygen-deprived environments.
+        /// </summary>
+        [DataField]
+        public bool SelfOxidizing;
+
         [DataField]
         public FrozenDictionary<ProtoId<MetabolismGroupPrototype>, ReagentEffectsEntry>? Metabolisms;
 

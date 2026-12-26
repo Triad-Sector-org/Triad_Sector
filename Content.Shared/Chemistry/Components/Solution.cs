@@ -1007,6 +1007,63 @@ namespace Content.Shared.Chemistry.Components
             return GetColorWithout(protoMan);
         }
 
+        // Funky start - flammability helpers for reagent fires. Kept apart from Triad's GetSolutionFlammability and
+        // BurnFlammableReagents, which atmos puddle fires still use
+        public int GetAverageFlammability(IPrototypeManager? protoMan)
+        {
+            if (Volume <= 0)
+                return 0;
+
+            IoCManager.Resolve(ref protoMan);
+            var totalFlammability = 0f;
+            foreach (var (reagent, quantity) in Contents)
+            {
+                if (protoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var proto))
+                {
+                    totalFlammability += proto.Flammability * (quantity.Float() / Volume.Float());
+                }
+            }
+            return (int) MathF.Round(totalFlammability);
+        }
+
+        public bool IsSolutionSelfOxidizing(IPrototypeManager? protoMan)
+        {
+            if (Volume <= 0)
+                return false;
+
+            IoCManager.Resolve(ref protoMan);
+            foreach (var (reagent, _) in Contents)
+            {
+                if (protoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var proto) && proto.SelfOxidizing)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public void BurnFlammableReagentsFunky(float fraction, IPrototypeManager? protoMan)
+        {
+            IoCManager.Resolve(ref protoMan);
+            var clone = Clone();
+            foreach (var (reagent, quantity) in Contents)
+            {
+                if (!protoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var proto) || proto.Flammability <= 0)
+                    continue;
+
+                var rawBurn = quantity.Float() * fraction * proto.Flammability;
+                var roundedBurn = MathF.Ceiling(rawBurn * 100f) / 100f;
+                if (roundedBurn <= 0f)
+                    continue;
+
+                clone.RemoveReagent(reagent, FixedPoint2.New(roundedBurn));
+            }
+            Contents = clone.Contents;
+            Volume = clone.Volume;
+            _heatCapacityDirty = true;
+            ValidateSolution();
+        }
+        // Funky end
         public Color GetColorWithOnly(IPrototypeManager? protoMan, params string[] included)
         {
             if (Volume == FixedPoint2.Zero)

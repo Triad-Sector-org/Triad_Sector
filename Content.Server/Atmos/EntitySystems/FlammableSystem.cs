@@ -170,7 +170,9 @@ namespace Content.Server.Atmos.EntitySystems
                 return;
 
             _fixture.TryCreateFixture(uid, component.FlammableCollisionShape, component.FlammableFixtureID, hard: false,
-                collisionMask: (int) CollisionGroup.FullTileLayer, body: body);
+                // Triad - no BulletImpassable: ship shields are BulletImpassable-only chain shapes, and a sensor touching
+                // two chain edges at once makes the engine add the same contact twice (DebugAssert / duplicate key).
+                collisionMask: (int) (CollisionGroup.FullTileLayer & ~CollisionGroup.BulletImpassable), body: body);
         }
 
         private void OnInteractUsing(EntityUid uid, FlammableComponent flammable, InteractUsingEvent args)

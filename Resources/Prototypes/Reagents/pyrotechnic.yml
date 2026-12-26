@@ -25,6 +25,8 @@
   color: "#757245"
   boilingPoint: 2977.0 # Aluminum oxide
   meltingPoint: 2030.0
+  flammability: 5 # Funky change
+  selfOxidizing: true # Funky change
   tileReactions:
   - !type:FlammableTileReaction
     temperatureMultiplier: 2
@@ -98,6 +100,8 @@
   physicalDesc: reagent-physical-desc-burning
   flavor: bitter
   color: "#D4872A"
+  flammability: 5 # Funky change
+  selfOxidizing: true # Funky change
   metabolisms:
     Poison:
       effects:
@@ -137,6 +141,8 @@
   desc: reagent-desc-chlorine-trifluoride
   physicalDesc: reagent-physical-desc-blazing
   flavor: bitter
+  flammability: 5 # Funky change
+  selfOxidizing: true # Funky change
   color: "#FFC8C8"
   tileReactions:
   - !type:PryTileReaction
