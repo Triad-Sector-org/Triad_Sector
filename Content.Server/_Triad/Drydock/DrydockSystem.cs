@@ -1166,7 +1166,7 @@ public sealed partial class DrydockSystem : EntitySystem
         });
 
         if (count > 0)
-            Log.Info($"Drydock: {ctx.ShipId} store purged {count} entities: saving contraband without a permit, or a permit that is not the holder's.");
+            Log.Info($"Drydock: {ctx.ShipId} store purged {count} entities: saving contraband entities.");
     }
 
     /// <summary>
