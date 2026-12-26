@@ -24,9 +24,18 @@ namespace Content.Client.VendingMachines.UI
         [Dependency] private IEntityManager _entityManager = default!;
         private readonly Dictionary<EntProtoId, EntityUid> _dummies = [];
 
-        public event Action<GUIBoundKeyEventArgs, ListData>? OnItemSelected;
+        // Triad: keyed by inventory index, as the same item can be in several of a machine's inventories.
+        private readonly Dictionary<int, (ListContainerButton Button, VendingMachineItem Item)> _listItems = new();
+        private List<VendingMachineInventoryEntry> _inventory = new();
+        private float _priceModifier = 1f; // Frontier
+        private bool _requiresCash; // Mono
 
-        private readonly StyleBoxFlat _styleBox = new() { BackgroundColor = new Color(70, 73, 102) };
+        /// <summary>
+        /// Whether the vending machine is able to be interacted with or not.
+        /// </summary>
+        private bool _enabled;
+
+        public event Action<GUIBoundKeyEventArgs, ListData>? OnItemSelected;
 
         public VendingMachineMenu()
         {
@@ -69,23 +78,31 @@ namespace Content.Client.VendingMachines.UI
 
         private void GenerateButton(ListData data, ListContainerButton button)
         {
-            if (data is not VendorItemsListData { ItemProtoID: var protoID, ItemText: var text })
+            if (data is not VendorItemsListData { ItemProtoID: var protoID, ItemIndex: var index })
                 return;
 
-            button.AddChild(new VendingMachineItem(protoID, text));
-
-            button.ToolTip = text;
-            button.StyleBoxOverride = _styleBox;
+            // Buttons are regenerated when scrolling, so use the current entry rather than the text from Populate.
+            var entry = _inventory[index];
+            var item = new VendingMachineItem(protoID, GetItemText(entry));
+            _listItems[index] = (button, item);
+            button.AddChild(item);
+            button.AddStyleClass("ButtonSquare");
+            button.Disabled = !_enabled || entry.Amount == 0;
         }
 
         /// <summary>
         /// Populates the list of available items on the vending machine interface
         /// and sets icons based on their prototypes
         /// </summary>
-        public void Populate(List<VendingMachineInventoryEntry> inventory, float priceModifier, int balance, int? cashSlotBalance, bool requiresCash) // Frontier: add balance, cashSlotBalance
+        public void Populate(List<VendingMachineInventoryEntry> inventory, bool enabled, float priceModifier, int balance, int? cashSlotBalance, bool requiresCash) // Frontier: add balance, cashSlotBalance
         {
             UpdateBalance(balance); // Frontier
             UpdateCashSlotBalance(cashSlotBalance); // Frontier
+            _enabled = enabled;
+            _inventory = inventory;
+            _priceModifier = priceModifier;
+            _requiresCash = requiresCash;
+            _listItems.Clear();
 
             if (inventory.Count == 0 && VendingContents.Visible)
             {
@@ -118,35 +135,60 @@ namespace Content.Client.VendingMachines.UI
                 if (!_prototypeManager.TryIndex(entry.ID, out var prototype))
                     continue;
 
-                if (!_dummies.TryGetValue(entry.ID, out var dummy))
-                {
-                    dummy = _entityManager.Spawn(entry.ID);
-                    _dummies.Add(entry.ID, dummy);
-                }
+                if (!_dummies.ContainsKey(entry.ID))
+                    _dummies.Add(entry.ID, _entityManager.Spawn(entry.ID));
 
-                var itemName = Identity.Name(dummy, _entityManager);
-                var cost = 0; // mono
-                if (requiresCash) // frontier
-                    cost = GetPrice(entry, prototype, priceModifier);
-
-                string itemText;
-
-                // Frontier: unlimited vending
-                if (entry.Amount != uint.MaxValue)
-                    itemText = $"[{BankSystemExtensions.ToSpesoString(cost)}] {itemName} [{entry.Amount}]";
-                else
-                    itemText = $"[{BankSystemExtensions.ToSpesoString(cost)}] {itemName}";
-                // End Frontier: unlimited vending
+                var itemText = GetItemText(entry);
 
                 if (itemText.Length > longestEntry.Length)
                     longestEntry = itemText;
 
-                listData.Add(new VendorItemsListData(prototype!.ID, itemText, i)); // Frontier: prototype<prototype!
+                listData.Add(new VendorItemsListData(prototype.ID, i)
+                {
+                    ItemText = itemText,
+                });
             }
 
             VendingContents.PopulateList(listData);
 
             SetSizeAfterUpdate(longestEntry.Length, inventory.Count);
+        }
+
+        /// <summary>
+        /// Updates text entries for vending data in place without modifying the list controls.
+        /// The inventory must list the same items in the same order as the last <see cref="Populate"/>.
+        /// </summary>
+        public void UpdateAmounts(List<VendingMachineInventoryEntry> inventory, bool enabled, int balance, int? cashSlotBalance)
+        {
+            UpdateBalance(balance); // Frontier
+            UpdateCashSlotBalance(cashSlotBalance); // Frontier
+            _enabled = enabled;
+            _inventory = inventory;
+
+            foreach (var (index, (button, item)) in _listItems)
+            {
+                var entry = _inventory[index];
+                item.SetText(GetItemText(entry));
+                button.Disabled = !_enabled || entry.Amount == 0;
+            }
+        }
+
+        private string GetItemText(VendingMachineInventoryEntry entry)
+        {
+            var itemName = _dummies.TryGetValue(entry.ID, out var dummy)
+                ? Identity.Name(dummy, _entityManager)
+                : entry.ID;
+
+            var cost = 0; // mono
+            if (_requiresCash && _prototypeManager.TryIndex(entry.ID, out var prototype)) // frontier
+                cost = GetPrice(entry, prototype, _priceModifier);
+
+            // Frontier: unlimited vending
+            if (entry.Amount != uint.MaxValue)
+                return $"[{BankSystemExtensions.ToSpesoString(cost)}] {itemName} [{entry.Amount}]";
+
+            return $"[{BankSystemExtensions.ToSpesoString(cost)}] {itemName}";
+            // End Frontier: unlimited vending
         }
 
         // Mono: Moved out frontier pricing logic to the separate method
@@ -251,6 +293,9 @@ namespace Content.Client.VendingMachines.UI
                 Math.Clamp(contentCount * 50, 150, 350));
         }
     }
-}
 
-public record VendorItemsListData(EntProtoId ItemProtoID, string ItemText, int ItemIndex) : ListData;
+    public record VendorItemsListData(EntProtoId ItemProtoID, int ItemIndex) : ListData
+    {
+        public string ItemText = string.Empty;
+    }
+}

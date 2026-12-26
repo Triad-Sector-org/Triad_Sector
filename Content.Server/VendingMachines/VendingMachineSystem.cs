@@ -1,21 +1,16 @@
 using System.Linq;
 using Content.Server._NF.Bank;
 using System.Numerics;
-using Content.Server.Advertise;
-using Content.Server.Advertise.Components;
 using Content.Server.Cargo.Systems;
 //using Content.Server.Emp; // Frontier: Upstream - #28984
 using Content.Server.Cargo.Components;
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
-using Content.Shared.Access.Components;
-using Content.Shared.Access.Systems;
 using Content.Shared._NF.Bank.Components; // Frontier
 using Content.Shared.Damage;
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
-using Content.Shared.Emag.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Popups;
 using Content.Shared.Power;
@@ -23,7 +18,6 @@ using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
 using Content.Shared.VendingMachines;
 using Content.Shared.Wall;
-using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -47,14 +41,9 @@ namespace Content.Server.VendingMachines
     public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
     {
         [Dependency] private IRobustRandom _random = default!;
-        [Dependency] private AccessReaderSystem _accessReader = default!;
-        [Dependency] private AppearanceSystem _appearanceSystem = default!;
         [Dependency] private PricingSystem _pricing = default!;
         [Dependency] private ThrowingSystem _throwingSystem = default!;
         [Dependency] private IGameTiming _timing = default!;
-        [Dependency] private SpeakOnUIClosedSystem _speakOnUIClosed = default!;
-        [Dependency] private SharedPointLightSystem _light = default!;
-        [Dependency] private EmagSystem _emag = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!; // Frontier
         [Dependency] private SharedAudioSystem _audioSystem = default!; // Frontier
         [Dependency] private BankSystem _bankSystem = default!; // Frontier
@@ -80,11 +69,6 @@ namespace Content.Server.VendingMachines
 
             SubscribeLocalEvent<VendingMachineComponent, ActivatableUIOpenAttemptEvent>(OnActivatableUIOpenAttempt);
 
-            Subs.BuiEvents<VendingMachineComponent>(VendingMachineUiKey.Key, subs =>
-            {
-                subs.Event<VendingMachineEjectMessage>(OnInventoryEjectMessage);
-            });
-
             SubscribeLocalEvent<VendingMachineComponent, VendingMachineSelfDispenseEvent>(OnSelfDispense);
 
             SubscribeLocalEvent<VendingMachineComponent, RestockDoAfterEvent>(OnDoAfter);
@@ -99,40 +83,6 @@ namespace Content.Server.VendingMachines
             var query = EntityQueryEnumerator<VendingMachineComponent>();
             while (query.MoveNext(out var uid, out var comp))
             {
-                if (comp.Ejecting)
-                {
-                    comp.EjectAccumulator += frameTime;
-                    if (comp.EjectAccumulator >= comp.EjectDelay)
-                    {
-                        comp.EjectAccumulator = 0f;
-                        comp.Ejecting = false;
-
-                        EjectItem(uid, comp);
-                    }
-                }
-
-                if (comp.Denying)
-                {
-                    comp.DenyAccumulator += frameTime;
-                    if (comp.DenyAccumulator >= comp.DenyDelay)
-                    {
-                        comp.DenyAccumulator = 0f;
-                        comp.Denying = false;
-
-                        TryUpdateVisualState(uid, comp);
-                    }
-                }
-
-                if (comp.DispenseOnHitCoolingDown)
-                {
-                    comp.DispenseOnHitAccumulator += frameTime;
-                    if (comp.DispenseOnHitAccumulator >= comp.DispenseOnHitCooldown)
-                    {
-                        comp.DispenseOnHitAccumulator = 0f;
-                        comp.DispenseOnHitCoolingDown = false;
-                    }
-                }
-
                 // Added block for charges
                 if (comp.EjectRandomCounter == comp.EjectRandomMax || _timing.CurTime < comp.EjectNextChargeTime)
                     continue;
@@ -147,7 +97,7 @@ namespace Content.Server.VendingMachines
                 if (comp.NextEmpEject < _timing.CurTime)
                 {
                     EjectRandom(uid, true, false, comp);
-                    comp.NextEmpEject += TimeSpan.FromSeconds(5 * comp.EjectDelay);
+                    comp.NextEmpEject += 5 * comp.EjectDelay;
                 }
             }
         }
@@ -175,7 +125,7 @@ namespace Content.Server.VendingMachines
 
             if (HasComp<ApcPowerReceiverComponent>(uid))
             {
-                TryUpdateVisualState(uid, component);
+                TryUpdateVisualState((uid, component));
             }
         }
 
@@ -185,29 +135,15 @@ namespace Content.Server.VendingMachines
                 args.Cancel();
         }
 
-        private void OnInventoryEjectMessage(EntityUid uid, VendingMachineComponent component, VendingMachineEjectMessage args)
-        {
-            if (!this.IsPowered(uid, EntityManager))
-                return;
-
-            if (args.Actor is not { Valid: true } entity || Deleted(entity))
-                return;
-
-            if (component.Ejecting)
-                return;
-
-            AuthorizedVend(uid, entity, args.Type, args.ID, component);
-        }
-
         private void OnPowerChanged(EntityUid uid, VendingMachineComponent component, ref PowerChangedEvent args)
         {
-            TryUpdateVisualState(uid, component);
+            TryUpdateVisualState((uid, component));
         }
 
         private void OnBreak(EntityUid uid, VendingMachineComponent vendComponent, BreakageEventArgs eventArgs)
         {
             vendComponent.Broken = true;
-            TryUpdateVisualState(uid, vendComponent);
+            TryUpdateVisualState((uid, vendComponent));
         }
 
         private void OnDamageChanged(EntityUid uid, VendingMachineComponent component, DamageChangedEvent args)
@@ -215,7 +151,7 @@ namespace Content.Server.VendingMachines
             if (!args.DamageIncreased && component.Broken)
             {
                 component.Broken = false;
-                TryUpdateVisualState(uid, component);
+                TryUpdateVisualState((uid, component));
                 return;
             }
 
@@ -226,8 +162,11 @@ namespace Content.Server.VendingMachines
             if (args.DamageIncreased && args.DamageDelta.GetTotal() >= component.DispenseOnHitThreshold &&
                 _random.Prob(component.DispenseOnHitChance.Value))
             {
-                if (component.DispenseOnHitCooldown > 0f)
-                    component.DispenseOnHitCoolingDown = true;
+                if (component.DispenseOnHitCooldown != null)
+                {
+                    component.DispenseOnHitEnd = Timing.CurTime + component.DispenseOnHitCooldown.Value;
+                }
+
                 EjectRandom(uid, throwItem: true, forceEject: true, component);
             }
         }
@@ -286,102 +225,6 @@ namespace Content.Server.VendingMachines
             Dirty(uid, component);
         }
 
-        public void Deny(EntityUid uid, VendingMachineComponent? vendComponent = null)
-        {
-            if (!Resolve(uid, ref vendComponent))
-                return;
-
-            if (vendComponent.Denying)
-                return;
-
-            vendComponent.Denying = true;
-            Audio.PlayPvs(vendComponent.SoundDeny, uid, AudioParams.Default.WithVolume(-2f));
-            TryUpdateVisualState(uid, vendComponent);
-        }
-
-        /// <summary>
-        /// Checks if the user is authorized to use this vending machine
-        /// </summary>
-        /// <param name="uid"></param>
-        /// <param name="sender">Entity trying to use the vending machine</param>
-        /// <param name="vendComponent"></param>
-        public bool IsAuthorized(EntityUid uid, EntityUid sender, VendingMachineComponent? vendComponent = null)
-        {
-            if (!Resolve(uid, ref vendComponent))
-                return false;
-
-            if (!TryComp<AccessReaderComponent>(uid, out var accessReader))
-                return true;
-
-            if (_accessReader.IsAllowed(sender, uid, accessReader))
-                return true;
-
-            Popup.PopupEntity(Loc.GetString("vending-machine-component-try-eject-access-denied"), uid);
-            Deny(uid, vendComponent);
-            return false;
-        }
-
-        /// <summary>
-        /// Tries to eject the provided item. Will do nothing if the vending machine is incapable of ejecting, already ejecting
-        /// or the item doesn't exist in its inventory.
-        /// </summary>
-        /// <param name="uid"></param>
-        /// <param name="type">The type of inventory the item is from</param>
-        /// <param name="itemId">The prototype ID of the item</param>
-        /// <param name="throwItem">Whether the item should be thrown in a random direction after ejection</param>
-        /// <param name="vendComponent"></param>
-        public bool TryEjectVendorItem(EntityUid uid, InventoryType type, string itemId, bool throwItem, VendingMachineComponent? vendComponent = null)
-        {
-            if (!Resolve(uid, ref vendComponent))
-                return false;
-
-            if (vendComponent.Ejecting || vendComponent.Broken || !this.IsPowered(uid, EntityManager))
-            {
-                return false;
-            }
-
-            var entry = GetEntry(uid, itemId, type, vendComponent);
-
-            if (entry == null)
-            {
-                Popup.PopupEntity(Loc.GetString("vending-machine-component-try-eject-invalid-item"), uid);
-                Deny(uid, vendComponent);
-                return false;
-            }
-
-            if (entry.Amount <= 0)
-            {
-                Popup.PopupEntity(Loc.GetString("vending-machine-component-try-eject-out-of-stock"), uid);
-                Deny(uid, vendComponent);
-                return false;
-            }
-
-            if (string.IsNullOrEmpty(entry.ID))
-                return false;
-
-            if (!TryComp<TransformComponent>(uid, out var transformComp))
-                return false;
-
-            // Start Ejecting, and prevent users from ordering while anim playing
-            vendComponent.Ejecting = true;
-            vendComponent.NextItemToEject = entry.ID;
-            vendComponent.ThrowNextItem = throwItem;
-
-            if (TryComp(uid, out SpeakOnUIClosedComponent? speakComponent))
-                _speakOnUIClosed.TrySetFlag((uid, speakComponent));
-
-            // Frontier: unlimited vending
-            // Infinite supplies must stay infinite.
-            if (entry.Amount != uint.MaxValue)
-                entry.Amount--;
-            // End Frontier
-
-            Dirty(uid, vendComponent);
-            TryUpdateVisualState(uid, vendComponent);
-            Audio.PlayPvs(vendComponent.SoundVend, uid);
-            return true;
-        }
-
         // Frontier: custom vending check
         /// <summary>
         /// Checks whether the user is authorized to use the vending machine, then ejects the provided item if true
@@ -391,7 +234,7 @@ namespace Content.Server.VendingMachines
         /// <param name="type">The type of inventory the item is from</param>
         /// <param name="itemId">The prototype ID of the item</param>
         /// <param name="component"></param>
-        public void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)
+        public override void AuthorizedVend(EntityUid uid, EntityUid sender, InventoryType type, string itemId, VendingMachineComponent component)
         {
             if (!_prototypeManager.TryIndex<EntityPrototype>(itemId, out var proto))
                 return;
@@ -436,7 +279,7 @@ namespace Content.Server.VendingMachines
                 if (totalPrice > bankBalance + cashSlotBalance)
                 {
                     _popupSystem.PopupEntity(Loc.GetString("bank-insufficient-funds"), uid);
-                    Deny(uid, component);
+                    Deny((uid, component));
                     return;
                 }
 
@@ -444,7 +287,9 @@ namespace Content.Server.VendingMachines
                 // Mono: Store the purchase price for tracking
                 component.LastPurchasePrice = totalPrice;
 
-                if (TryEjectVendorItem(uid, type, itemId, component.CanShoot, component))
+                // Triad: clients only predict free vends, so paid ones need their effects sent to the buyer too.
+                EntityUid? predictingUser = component.RequiresCash ? null : sender;
+                if (TryEjectVendorItem(uid, type, itemId, component.CanShoot, predictingUser, component))
                 {
                     if (cashEntity != null)
                     {
@@ -478,45 +323,10 @@ namespace Content.Server.VendingMachines
             // End Frontier
         }
 
-        /// <summary>
-        /// Tries to update the visuals of the component based on its current state.
-        /// </summary>
         // Triad: seed on load (DrydockAppearanceComponent); nothing seeds this key at spawn either.
         private void OnStartup(EntityUid uid, VendingMachineComponent component, ComponentStartup args)
         {
-            TryUpdateVisualState(uid, component);
-        }
-
-        public void TryUpdateVisualState(EntityUid uid, VendingMachineComponent? vendComponent = null)
-        {
-            if (!Resolve(uid, ref vendComponent))
-                return;
-
-            var finalState = VendingMachineVisualState.Normal;
-            if (vendComponent.Broken)
-            {
-                finalState = VendingMachineVisualState.Broken;
-            }
-            else if (vendComponent.Ejecting)
-            {
-                finalState = VendingMachineVisualState.Eject;
-            }
-            else if (vendComponent.Denying)
-            {
-                finalState = VendingMachineVisualState.Deny;
-            }
-            else if (!this.IsPowered(uid, EntityManager))
-            {
-                finalState = VendingMachineVisualState.Off;
-            }
-
-            if (_light.TryGetLight(uid, out var pointlight))
-            {
-                var lightState = finalState != VendingMachineVisualState.Broken && finalState != VendingMachineVisualState.Off;
-                _light.SetEnabled(uid, lightState, pointlight);
-            }
-
-            _appearanceSystem.SetData(uid, VendingMachineVisuals.VisualState, finalState);
+            TryUpdateVisualState((uid, component));
         }
 
         /// <summary>
@@ -559,7 +369,9 @@ namespace Content.Server.VendingMachines
                 EjectItem(uid, vendComponent, forceEject);
             }
             else
-                TryEjectVendorItem(uid, item.Type, item.ID, throwItem, vendComponent);
+            {
+                TryEjectVendorItem(uid, item.Type, item.ID, throwItem, user: null, vendComponent: vendComponent);
+            }
 
             //Mono: revise frontier vend protection, allow max vends below 2, add probability for extra freebies
             if (_random.Prob(vendComponent.EjectNoCountChance))
@@ -583,14 +395,14 @@ namespace Content.Server.VendingMachines
                 Dirty(uid, comp);
         }
 
-        private void EjectItem(EntityUid uid, VendingMachineComponent? vendComponent = null, bool forceEject = false)
+        protected override void EjectItem(EntityUid uid, VendingMachineComponent? vendComponent = null, bool forceEject = false)
         {
             if (!Resolve(uid, ref vendComponent))
                 return;
 
             // No need to update the visual state because we never changed it during a forced eject
             if (!forceEject)
-                TryUpdateVisualState(uid, vendComponent);
+                TryUpdateVisualState((uid, vendComponent));
 
             if (string.IsNullOrEmpty(vendComponent.NextItemToEject))
             {
@@ -631,21 +443,6 @@ namespace Content.Server.VendingMachines
             vendComponent.ThrowNextItem = false;
         }
 
-        private VendingMachineInventoryEntry? GetEntry(EntityUid uid, string entryId, InventoryType type, VendingMachineComponent? component = null)
-        {
-            if (!Resolve(uid, ref component))
-                return null;
-
-            if (type == InventoryType.Emagged && _emag.CheckFlag(uid, EmagType.Interaction))
-                return component.EmaggedInventory.GetValueOrDefault(entryId);
-
-            if (type == InventoryType.Contraband && component.Contraband)
-                return component.ContrabandInventory.GetValueOrDefault(entryId);
-
-            return component.Inventory.GetValueOrDefault(entryId);
-        }
-
-        // (Removed duplicate Update override; merged into single method above)
 
         public void TryRestockInventory(EntityUid uid, VendingMachineComponent? vendComponent = null)
         {
@@ -655,7 +452,7 @@ namespace Content.Server.VendingMachines
             RestockInventoryFromPrototype(uid, vendComponent);
 
             Dirty(uid, vendComponent);
-            TryUpdateVisualState(uid, vendComponent);
+            TryUpdateVisualState((uid, vendComponent));
         }
 
         private void OnPriceCalculation(EntityUid uid, VendingMachineRestockComponent component, ref PriceCalculationEvent args)
