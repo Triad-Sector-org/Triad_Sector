@@ -277,14 +277,11 @@ public sealed partial class DrydockSystem
     /// <summary>
     /// Gets a ship's first revision's raw YML data.
     /// </summary>
-    public async Task<string?> GetShipYamlData(Guid shipId, Guid owner)
+    public async Task<string?> GetShipYamlData(Guid shipId)
     {
         var header = await _store.GetShipHeader(shipId);
 
         string? yamlData = null;
-
-        if (header != null && header.OwnerUserId != owner)
-            return yamlData;
 
         if (header == null)
             return yamlData;
@@ -292,7 +289,7 @@ public sealed partial class DrydockSystem
         var ctx = new DrydockRetrieveContext
         {
             ShipId = shipId,
-            OwnerUserId = owner
+            OwnerUserId = header.OwnerUserId,
         };
 
         try
