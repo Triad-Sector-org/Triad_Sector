@@ -21,6 +21,13 @@
   # Goobstation edit end
   - type: StaticPrice
     price: 25
+  # Goob start: Alternative mask layer
+  - type: AltClothingLayer
+    defaultLayer: mask
+    altLayer: maskalt
+    changeToAltMessage: alt-clothing-component-mask-alt
+    changeToDefaultMessage: alt-clothing-component-mask-default
+  # Goob end
 
 - type: entity
   abstract: true
