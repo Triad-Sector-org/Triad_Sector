@@ -119,6 +119,7 @@
       - map: [ "eyes" ]
       - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
       - map: [ "balaclava" ]
+      - map: [ "maskalt" ] # Goob: Alternative mask layer
       - map: [ "mask" ]
       - map: [ "head" ]
       - map: [ "neck" ]

@@ -144,10 +144,13 @@
       - map: [ "neck" ]
       - map: [ "enum.HumanoidVisualLayers.Tail" ] #in the utopian future we should probably have a wings enum inserted here so everyhting doesn't break
       - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
-      - map: [ "enum.HumanoidVisualLayers.Hair" ]
+      # - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
       - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
+      - map: [ "maskalt" ] # Goob: Alternative mask layer
+      - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
+      - map: [ "mask" ] # Goob: Alternative mask layer
       - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
-      - map: [ "mask" ]
+      # - map: [ "mask" ] # Goob: Alternative mask layer
       - map: [ "head" ]
       - map: [ "helmetcover" ]
       - map: [ "helmetattachment" ]

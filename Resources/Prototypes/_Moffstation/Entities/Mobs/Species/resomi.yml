@@ -280,11 +280,13 @@
     - map: [ "enum.HumanoidVisualLayers.TailExtras" ]
     - map: [ "enum.HumanoidVisualLayers.Tail" ]
     - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
-    - map: [ "enum.HumanoidVisualLayers.Hair" ]
-    - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
+    # - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
+    # - map: [ "enum.HumanoidVisualLayers.HeadTop" ] # Goob: Alternative mask layer
     - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
     - map: [ "maskalt" ] # Goobstation - Goobmask
+    - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
     - map: [ "mask" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadTop" ] # Goob: Alternative mask layer
     - map: [ "head" ]
     - map: [ "pocket1" ]
     - map: [ "pocket2" ]

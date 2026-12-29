@@ -158,11 +158,14 @@
     - map: [ "enum.HumanoidVisualLayers.WingsOversuit" ] # Triad: over-body wing layer (mirrors TailBehind/TailOversuit, under the back slot). Only the back-facing (North) wing frame renders here, over the body/clothing/arms; front and side frames stay behind on the low Wings layer.
     - map: ["back"]
     - map: ["enum.HumanoidVisualLayers.FacialHair"]
-    - map: ["enum.HumanoidVisualLayers.Hair"]
+    # - map: ["enum.HumanoidVisualLayers.Hair"] # Goob: Alternative mask layer
     - map: ["enum.HumanoidVisualLayers.HeadSide"]
-    - map: ["enum.HumanoidVisualLayers.HeadTop"]
+    # - map: ["enum.HumanoidVisualLayers.HeadTop"] # Goob: Alternative mask layer
     - map: [ "balaclava" ] # Triad: add missing clothing bookmark (was absent -> balaclavas did not render on IPC)
+    - map: ["maskalt"] # Goob: Alternative mask layer
+    - map: ["enum.HumanoidVisualLayers.Hair"] # Goob: Alternative mask layer
     - map: ["mask"]
+    - map: ["enum.HumanoidVisualLayers.HeadTop"] # Goob: Alternative mask layer
     - map: ["head"]
     - map: ["neck"] # Triad: moved to canonical order (after head) to match BaseMobSpecies
     - map: [ "helmetcover" ] # Triad: add missing clothing bookmark (helmet covers did not render on IPC)

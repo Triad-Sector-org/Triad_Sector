@@ -82,11 +82,14 @@
       - map: [ "enum.HumanoidVisualLayers.TailOversuit" ] # DEN
       - map: [ "neck" ]
       - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
-      - map: [ "enum.HumanoidVisualLayers.Hair" ]
+      # - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
       - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
+      - map: [ "maskalt" ] # Goob: Alternative mask layer
+      - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
+      - map: [ "mask" ] # Goob: Alternative mask layer
       - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
       - map: [ "enum.HumanoidVisualLayers.Tail" ]
-      - map: [ "mask" ]
+      # - map: [ "mask" ] # Goob: Alternative mask layer
       - map: [ "head" ]
       - map: [ "helmetcover" ]
       - map: [ "helmetattachment" ]
