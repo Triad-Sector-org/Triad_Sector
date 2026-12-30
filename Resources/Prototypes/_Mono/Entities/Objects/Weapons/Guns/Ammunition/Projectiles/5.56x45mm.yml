@@ -97,6 +97,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 10
-        Structural: 35
-    armorPenetration: 0.7
+        #Piercing: 10
+        Piercing: 18 #Triad AP rework - Superior to FMJ for armor >=40%
+        #Structural: 35 Triad AP rework - structural nuked, this stuff is good now
+    #armorPenetration: 0.7
+    armorPenetration: 0.65 #Triad AP rework
