@@ -80,6 +80,7 @@
       types:
         # Triad: Increased damage since it's a full-power rifle round now.
         Piercing: 16 # 11->16
-        Structural: 51 # 35->51
+        # Structural: 51 # 35->51
+        Structural: 60 # Triad AP rework - Structural increased for parity with other full-caliber rounds, they're antistructural options now
         # End Triad
     armorPenetration: 0.65

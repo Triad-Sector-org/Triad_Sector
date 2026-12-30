@@ -98,7 +98,8 @@
     damage:
       types:
         Piercing: 13
-        Structural: 40
+        #Structural: 40
+        Structural: 60 #Triad AP rework - Structural increased a good deal, full-caliber rounds are antistructural options now
     armorPenetration: 0.8
 
 #anti-structure (heavy balistic turrets):
