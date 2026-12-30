@@ -7,8 +7,10 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 35 # Triad: 24->35 since it's a full-power rifle round now.
-    armorPenetration: 0.075
+        # Piercing: 35 Triad: 24->35 since it's a full-power rifle round now.
+        Piercing: 30 # Triad AP rebalance - Damage nerfed a bit to comp for AP
+    #armorPenetration: 0.075
+    armorPenetration: 0.4 # Triad AP rebalance - Full caliber rounds get meaningful AP on FMJ.
 
 - type: entity
   id: Bullet68x52mmCaselessPractice

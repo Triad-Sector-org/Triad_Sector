@@ -8,7 +8,9 @@
     damage:
       types:
         Piercing: 36
-    armorPenetration: 0.1
+        Piercing: 31 # Triad AP rebalance - Damage nerfed a bit to comp for AP
+    #armorPenetration: 0.1
+    armorPenetration: 0.4 # Triad AP rebalance - Full caliber rounds get meaningful AP on FMJ
 
 - type: entity
   id: Bullet762x51mmPractice
