@@ -74,7 +74,7 @@
         #Piercing: 37
         Piercing: 45 #Triad AP rework - merged pierce and slash into one, this made armor balance harder
     #armorPenetration: -0.55
-    armorPenetration: -2 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
+    armorPenetration: -1 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
 
 - type: entity
   id: Bullet762x51mmRIP
@@ -89,7 +89,7 @@
         #Piercing: 50
         Piercing: 60 #Triad AP rework - merged pierce and slash into one, this made armor balance harder
     #armorPenetration: -0.9
-    armorPenetration: -3 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
+    armorPenetration: -2 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
 
 #armor-piercing:
 - type: entity
