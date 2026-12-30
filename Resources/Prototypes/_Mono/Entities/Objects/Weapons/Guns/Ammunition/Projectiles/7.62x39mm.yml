@@ -7,8 +7,9 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 25
-    armorPenetration: 0.085
+        #Piercing: 25
+        Piercing: 27 #Triad - Bumped base damage to comp for AP reduction (Triad AP rebalance)
+    #armorPenetration: 0.085 Removing trivial FMJ AP values (Triad AP rebalance)
 
 - type: entity
   id: Bullet762x39mmPractice
