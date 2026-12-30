@@ -7,7 +7,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 36
+        # Piercing: 36
         Piercing: 31 # Triad AP rebalance - Damage nerfed a bit to comp for AP
     #armorPenetration: 0.1
     armorPenetration: 0.4 # Triad AP rebalance - Full caliber rounds get meaningful AP on FMJ

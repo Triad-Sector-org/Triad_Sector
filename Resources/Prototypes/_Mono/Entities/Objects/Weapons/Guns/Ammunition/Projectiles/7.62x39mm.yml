@@ -67,7 +67,8 @@
     damage:
       types:
         Piercing: 23
-    armorPenetration: 0.05
+    #armorPenetration: 0.05 Triad AP rework - removing useless AP
+
 
 # Mono AP syst
 # - 0.05 base AP
