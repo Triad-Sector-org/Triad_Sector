@@ -7,9 +7,11 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 20
-        Structural: 20
-    armorPenetration: 0.2
+        #Piercing: 20
+        Piercing: 26 # Triad AP rebalance - Damage buffed up a bit to comp for negative ap. Yes it still does less than 9mm, yes this is wierd, i just don't want to upset things
+        #Structural: 20 # Triad AP rebalance - fmj structural on a pistol round? wtf? nuke instantly.
+    #armorPenetration: 0.2
+    armorPenetration: -0.5 # Triad AP rebalance - Pistol FMJ given negative AP
 
 - type: entity
   id: Bullet45_ACPPractice

@@ -7,8 +7,10 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 35
-    armorPenetration: 0.1
+        #Piercing: 35
+        Piercing: 40 # Triad AP rebalance - Damage buffed up a bit to comp for negative ap.
+    #armorPenetration: 0.1
+    armorPenetration: -0.5 # Triad AP rebalance - Pistol FMJ given negative AP
 
 - type: entity
   id: Bullet45_magnumPractice
