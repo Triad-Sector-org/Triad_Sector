@@ -84,9 +84,11 @@
   - type: Projectile
     damage:
       types:
-        Slash: 3
-        Piercing: 26
-    armorPenetration: -0.6
+        #Slash: 3
+        #Piercing: 26
+        Piercing: 32 #Triad AP rework - merged pierce and slash into one, buffed damage a touch
+    #armorPenetration: -0.6
+    armorPenetration: -1.5 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~15-20% armor.
 
 - type: entity
   id: Bullet9x19mmRIP
@@ -97,9 +99,11 @@
   - type: Projectile
     damage:
       types:
-        Slash: 5
-        Piercing: 35
-    armorPenetration: -0.95
+        #Slash: 5
+        #Piercing: 35
+        Piercing: 45 #Triad AP rework - merged pierce and slash into one, buffed damage a touch
+    #armorPenetration: -0.95
+    armorPenetration: -3 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~15-20% armor.
 
 #armor-piercing:
 
