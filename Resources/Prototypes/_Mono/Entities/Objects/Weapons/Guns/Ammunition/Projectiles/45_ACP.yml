@@ -114,6 +114,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 16
-        Structural: 40
-    armorPenetration: 0.7
+        #Piercing: 16
+        Piercing: 20
+        #Structural: 40 Triad AP rework - structural damage nuked
+    #armorPenetration: 0.7
+    armorPenetration: 0.3 # Triad AP rework - Pistol AP rounds cross over with FMJ at about 25%, and are only marginally better than intermediate FMJ against good armor.
