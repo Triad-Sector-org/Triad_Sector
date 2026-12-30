@@ -47,10 +47,12 @@
     damage:
       types:
         # Triad: Increased damage since it's a full-power rifle round now.
-        Slash: 6 # 4->6
-        Piercing: 42 # 29->42
+        #Slash: 6 # 4->6
+        #Piercing: 42 # 29->42
+        Pierce: 48 #Triad AP rework - merged pierce and slash into one
         # End Triad
-    armorPenetration: -0.525
+    #armorPenetration: -0.525
+    armorPenetration: -2 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
 
 - type: entity
   id: Bullet68x52mmCaselessRIP
@@ -62,10 +64,12 @@
     damage:
       types:
         # Triad: Increased damage since it's a full-power rifle round now.
-        Slash: 9 # 6->9
-        Piercing: 51 # 35->51
+        # Slash: 9 # 6->9
+        # Piercing: 51 # 35->5
+        Pierce: 60 #Triad AP rework - merged pierce and slash into one
         # End Triad
-    armorPenetration: -0.8
+    #armorPenetration: -0.8
+    armorPenetration: -3 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
 
 #armor-piercing:
 
