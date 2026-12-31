@@ -60,11 +60,6 @@
               doAfter: 1
             - tool: Anchoring
               doAfter: 2
-        - to: windowFrostedDirectional
-          steps:
-          - material: Plastic
-            amount: 1
-            doAfter: 0.5
         - to: plasmaWindowDirectional
           steps:
           - material: Plasma
