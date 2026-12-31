@@ -7,10 +7,8 @@
   - type: Projectile
     damage:
       types:
-        # Piercing: 36
-        Piercing: 31 # Triad AP rebalance - Damage nerfed a bit to comp for AP
-    #armorPenetration: 0.1
-    armorPenetration: 0.4 # Triad AP rebalance - Full caliber rounds get meaningful AP on FMJ
+        Piercing: 31 # 36 > 31
+    armorPenetration: 0.4 # 0.1 > 0.4 - Triad AP rework
 
 - type: entity
   id: Bullet762x51mmPractice
@@ -71,10 +69,8 @@
     damage:
       types:
         #Slash: 8
-        #Piercing: 37
-        Piercing: 45 #Triad AP rework - merged pierce and slash into one, this made armor balance harder
-    #armorPenetration: -0.55
-    armorPenetration: -1 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
+        Piercing: 45 # 37 > 45
+    armorPenetration: -1 # -0.55 > -1 - Triad AP rework - this and RIP should only be more effective than FMJ at ~25% armor.
 
 - type: entity
   id: Bullet762x51mmRIP
@@ -86,10 +82,8 @@
     damage:
       types:
         #Slash: 10
-        #Piercing: 50
-        Piercing: 60 #Triad AP rework - merged pierce and slash into one, this made armor balance harder
-    #armorPenetration: -0.9
-    armorPenetration: -2 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
+        Piercing: 60 # 50 > 60
+    armorPenetration: -2 # -0.9 > -2 - Triad AP rework
 
 #armor-piercing:
 - type: entity
@@ -102,8 +96,7 @@
     damage:
       types:
         Piercing: 13
-        #Structural: 40
-        Structural: 60 #Triad AP rework - Structural increased a good deal, full-caliber rounds are antistructural options now
+        Structural: 60 # 40 > 60 - Triad AP rework - Fullcaliber AP is an antistructural round
     armorPenetration: 0.8
 
 #anti-structure (heavy balistic turrets):

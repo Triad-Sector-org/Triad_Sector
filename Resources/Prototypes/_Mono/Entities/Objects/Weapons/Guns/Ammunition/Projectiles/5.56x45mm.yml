@@ -7,9 +7,8 @@
   - type: Projectile
     damage:
       types:
-        # Piercing: 23
-        Piercing: 25 #Triad AP rebalance - Bumped base damage to comp for AP reduction.
-    # armorPenetration: 0.1 Triad AP rebalance - Removing trivial FMJ AP values
+        Piercing: 25 #23 > 25
+    # armorPenetration: 0.1 - Triad AP rebalance
 
 - type: entity
   id: Bullet556x45mmPractice
@@ -69,11 +68,9 @@
   - type: Projectile
     damage:
       types:
-        #Slash: 4
-        #Piercing: 30
-        Piercing: 34 #Triad AP rework - merged pierce and slash into pierce, this made armor balance harder
-    #armorPenetration: -0.55
-    armorPenetration: -1 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
+        # Slash: 4
+        Piercing: 34 # 30 > 34
+    armorPenetration: -1 # -0.55 > -1 - Triad AP rework - this and RIP should only be more effective than FMJ at ~25% armor.
 
 - type: entity
   id: Bullet556x45mmRIP
@@ -85,12 +82,8 @@
     damage:
       types:
         #Slash: 7
-        #Piercing: 37
-        Piercing: 44 #Triad AP rework - merged pierce and slash into pierce, this made armor balance harder
-    #armorPenetration: -0.9
-    armorPenetration: -2 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~25% armor.
-
-#armor-piercing:
+        Piercing: 44 # 37 > 44
+    armorPenetration: -2 #-0.9 > -2 - Triad AP rework
 
 - type: entity
   id: Bullet556x45mmPlasteelAP
@@ -101,8 +94,6 @@
   - type: Projectile
     damage:
       types:
-        #Piercing: 10
-        Piercing: 18 #Triad AP rework - Superior to FMJ for armor >=40%
-        #Structural: 35 Triad AP rework - structural nuked, this stuff is good now
-    #armorPenetration: 0.7
-    armorPenetration: 0.65 #Triad AP rework
+        Piercing: 18 # 10 > 18
+        #Structural: 35 #structural nuked for now
+    armorPenetration: 0.65 # 0.7 > 0.65 Triad AP rework - Superior to FMJ for armor >=40%

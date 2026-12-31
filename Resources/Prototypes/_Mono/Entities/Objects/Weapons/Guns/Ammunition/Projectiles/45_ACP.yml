@@ -7,11 +7,9 @@
   - type: Projectile
     damage:
       types:
-        #Piercing: 20
-        Piercing: 26 # Triad AP rebalance - Damage buffed up a bit to comp for negative ap. Yes it still does less than 9mm, yes this is wierd, i just don't want to upset things
-        #Structural: 20 # Triad AP rebalance - fmj structural on a pistol round? wtf? nuke instantly.
-    #armorPenetration: 0.2
-    armorPenetration: -0.5 # Triad AP rebalance - Pistol FMJ given negative AP
+        Piercing: 26 # 20 > 26
+        #Structural: 20
+    armorPenetration: -0.5 # 0.2 > -0.5 Triad AP rebalance - Pistol FMJ given negative AP
 
 - type: entity
   id: Bullet45_ACPPractice
@@ -87,10 +85,9 @@
     damage:
       types:
         #Slash: 4
-        #Piercing: 32
-        Piercing: 33 #Triad AP rework - merged pierce and slash into one
+        Piercing: 33 # 32 > 33
     #armorPenetration: -0.7
-    armorPenetration: -1.5 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~15-20% armor.
+    armorPenetration: -1.5 # -0.7 > -1.5 - Triad AP rework - this and RIP should only be more effective than FMJ at ~15-20% armor.
 
 - type: entity
   id: Bullet45_ACPRIP
@@ -102,10 +99,8 @@
     damage:
       types:
         #Slash: 7
-        #Piercing: 42
-        Piercing: 45 #Triad AP rework - merged pierce and slash into one, buffed damage a touch
-    #armorPenetration: -0.95
-    armorPenetration: -3 #Triad AP rework - Hollowpoint/RIP nerf, should only be more effective than FMJ at ~15-20% armor.
+        Piercing: 45 # 42 > 45
+    armorPenetration: -3 # -0.95 > -3 - Triad AP rework
 
 #armor-piercing:
 
@@ -120,6 +115,5 @@
       types:
         #Piercing: 16
         Piercing: 20
-        #Structural: 40 Triad AP rework - structural damage nuked
-    #armorPenetration: 0.7
-    armorPenetration: 0.3 # Triad AP rework - Pistol AP rounds cross over with FMJ at about 25%, and are only marginally better than intermediate FMJ against good armor.
+        #Structural: 40
+    armorPenetration: 0.3 # 0.7 > 0.3 Triad AP rework - Pistol AP rounds cross over with FMJ at ~25% armor

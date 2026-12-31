@@ -7,9 +7,8 @@
   - type: Projectile
     damage:
       types:
-        #Piercing: 19
-        Piercing: 20 # Triad AP rebalance - Bumped base damage a bit to compensate for AP removal
-    # armorPenetration: 0.085 Removing trivial FMJ AP values (AP rebalance)
+        Piercing: 20 # 19 > 20
+    # armorPenetration: 0.085 Triad AP rework
 
 - type: entity
   id: Bullet635x40mmCaselessPractice
