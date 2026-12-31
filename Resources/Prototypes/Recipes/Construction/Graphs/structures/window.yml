@@ -132,11 +132,6 @@
           - material: Uranium
             amount: 2
             doAfter: 1
-        - to: reinforcedTintedWindow
-          steps:
-          - material: Plastic
-            amount: 2
-            doAfter: 0.5
 
     - node: tintedWindow
       entity: TintedWindow
@@ -156,11 +151,6 @@
               doAfter: 1
             - tool: Anchoring
               doAfter: 2
-        - to: reinforcedTintedWindow
-          steps:
-          - material: MetalRod
-            amount: 2
-            doAfter: 2
 
     - node: plasmaWindow
       entity: PlasmaWindow
