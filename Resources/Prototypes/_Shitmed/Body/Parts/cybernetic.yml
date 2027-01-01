@@ -52,6 +52,10 @@
     state: "l_leg-combined"
   - type: BodyPart
     baseLayerId: MobCyberneticBishopLLeg
+    # Triad: Gave inherit protection from stepping on glass shards to cybernetic legs.
+    onAdd:
+    - type: ProtectedFromStepTriggers
+    # End Triad
   - type: GenerateChildPart
     id: LeftFootCybernetic
 
@@ -66,6 +70,10 @@
     state: "r_leg-combined"
   - type: BodyPart
     baseLayerId: MobCyberneticBishopRLeg
+    # Triad: Gave inherit protection from stepping on glass shards to cybernetic legs.
+    onAdd:
+    - type: ProtectedFromStepTriggers
+    # End Triad
   - type: GenerateChildPart
     id: RightFootCybernetic
 
@@ -138,10 +146,12 @@
   - type: MovementBodyPart
     walkSpeed: 2.875 # Mono
     sprintSpeed: 5.175 # Mono
-  - type: BodyPart
-    onAdd:
-    - type: NoSlip
-    - type: ProtectedFromStepTriggers
+  # Triad: Removed inherit trapavoider and noslips from speed legs.
+  #- type: BodyPart
+    #onAdd:
+    #- type: NoSlip
+    #- type: ProtectedFromStepTriggers
+  # End Triad
 
 - type: entity
   parent: RightLegCyberneticBase
@@ -152,10 +162,12 @@
   - type: MovementBodyPart
     walkSpeed: 2.875 # Mono
     sprintSpeed: 5.175 # Mono
-  - type: BodyPart
-    onAdd:
-    - type: NoSlip
-    - type: ProtectedFromStepTriggers
+  # Triad: Removed inherit trapavoider and noslips from speed legs.
+  #- type: BodyPart
+    #onAdd:
+    #- type: NoSlip
+    #- type: ProtectedFromStepTriggers
+  # End Triad
 
 - type: entity
   id: DexLeftHand
