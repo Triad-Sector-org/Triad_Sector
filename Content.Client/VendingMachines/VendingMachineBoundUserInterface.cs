@@ -62,6 +62,8 @@ namespace Content.Client.VendingMachines
 
         public void Refresh()
         {
+            var enabled = EntMan.TryGetComponent(Owner, out VendingMachineComponent? bendy) && !bendy.Ejecting;
+
             var system = EntMan.System<VendingMachineSystem>();
 
             // Triad - Attempt to fix another client-side grid-reload bug.
@@ -70,7 +72,34 @@ namespace Content.Client.VendingMachines
 
             _cachedInventory = system.GetAllInventory(Owner);
 
-            // Frontier: state, market modifier, balance status
+            var cashSlotValue = UpdateBalances(); // Frontier
+
+            _menu?.Populate(_cachedInventory, enabled, _mod, _balance, cashSlotValue, _requiresCash); // Frontier: add _balance, mono: add _requiresCash
+        }
+
+        public void UpdateAmounts()
+        {
+            if (!EntMan.TryGetComponent(Owner, out VendingMachineComponent? bendy))
+                return;
+
+            var system = EntMan.System<VendingMachineSystem>();
+            var inventory = system.GetAllInventory(Owner, bendy);
+
+            // Triad: the contraband wire and (de)emagging change which items are listed, that needs a full rebuild.
+            if (!inventory.Select(e => e.ID).SequenceEqual(_cachedInventory.Select(e => e.ID)))
+            {
+                Refresh();
+                return;
+            }
+
+            _cachedInventory = inventory;
+            var cashSlotValue = UpdateBalances(); // Frontier
+            _menu?.UpdateAmounts(_cachedInventory, !bendy.Ejecting, _balance, cashSlotValue);
+        }
+
+        // Frontier: state, market modifier, balance status
+        private int? UpdateBalances()
+        {
             var uiUsers = _uiSystem.GetActors(Owner, UiKey);
             foreach (var uiUser in uiUsers)
             {
@@ -89,10 +118,10 @@ namespace Content.Client.VendingMachines
             {
                 _cashSlotBalance = 0;
             }
-            // End Frontier
 
-            _menu?.Populate(_cachedInventory, _mod, _balance, cashSlotValue, _requiresCash); // Frontier: add _balance, mono: add _requiresCash
+            return cashSlotValue;
         }
+        // End Frontier
 
         private void OnItemSelected(GUIBoundKeyEventArgs args, ListData data)
         {
@@ -110,7 +139,7 @@ namespace Content.Client.VendingMachines
             if (selectedItem == null)
                 return;
 
-            SendMessage(new VendingMachineEjectMessage(selectedItem.Type, selectedItem.ID));
+            SendPredictedMessage(new VendingMachineEjectMessage(selectedItem.Type, selectedItem.ID));
         }
 
         protected override void Dispose(bool disposing)
