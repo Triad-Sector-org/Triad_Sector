@@ -9,3 +9,16 @@
   flatReductions:
     Piercing: 2.5
     Structural: 2.5
+
+- type: damageModifierSet
+  id: Goliath
+  coefficients:
+    Blunt: 1.0
+    Slash: 1.5 # You want to cut them apart, but the risk is they can hit hard.
+    Piercing: 0.5
+    Heat: 0.5
+    Cold: 1.0
+    Poison: 1.0
+    Cellular: 1.0
+    Radiation: 1.0 
+    Caustic: 1.0

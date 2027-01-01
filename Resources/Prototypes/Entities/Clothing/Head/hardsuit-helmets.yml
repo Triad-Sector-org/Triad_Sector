@@ -198,8 +198,17 @@
       visible: false
       shader: unshaded
       map: [ "light" ]
+  - type: Armor # Triad - modified helmet armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.95
+        Piercing: 0.9
+        Heat: 0.9 #Goliath hide gets grilled instead of you
   - type: HandheldLight
     addPrefix: false
+  - type: SpeechSoundsReplacer
+    speechSounds: Goliath
   - type: ToggleableVisuals
     clothingVisuals:
       head:

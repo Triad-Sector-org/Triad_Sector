@@ -1,0 +1,16 @@
+- type: entity
+  name: goliath spawner
+  id: SpawnMobGoliath
+  parent: MarkerBase
+  suffix: AI, Hostile
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Resources\Textures\Mobs\Aliens\Asteroid\goliath.rsi\goliath.png
+    - state: ai
+  - type: RandomSpawner
+    prototypes:
+    - MobGoliath
+    chance: 1
+    offset: 0.0

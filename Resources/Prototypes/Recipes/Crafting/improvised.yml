@@ -249,7 +249,7 @@
   targetNode: hardsuitGoliath
   category: construction-category-clothing
   objectType: Item
-  description: A lightweight hardsuit, adorned with a patchwork of thick, chitinous goliath hide.
+  description: Let their hide be your armor, let your hearts beat as one, for when you face your foes, they shall be undone.
   icon:
     sprite: Clothing/OuterClothing/Hardsuits/goliath.rsi
     state: icon

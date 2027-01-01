@@ -3,7 +3,7 @@
   parent:
   - BaseMob
   - MobDamageable
-  - MobAtmosExposed
+#   - MobAtmosExposed 
   - MobCombat
   abstract: true
   components:
@@ -36,12 +36,12 @@
   id: MobGoliath
   parent: [BaseMobAsteroid, BasePlasmaBurnEligible] # Triad - plasma burn
   name: goliath
-  description: A massive beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions.
+  description: A massive fleshy beast that uses long tentacles to ensnare its prey, made stronger by the consumption of... something. Originating from volcanic areas, they are resistant to both heat and projectiles, yet their tentacles seem easy to cut...
   components:
   - type: Body # Shitmed Change
     prototype: Goliath
   - type: Sprite
-    sprite: Mobs/Aliens/Asteroid/goliath.rsi
+    sprite: _Triad/Mobs/Aliens/Asteroid/goliath.rsi # Triad Added SS13 original sprite.
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: goliath
@@ -53,21 +53,66 @@
         Base: goliath
       Dead:
         Base: goliath_dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.32
+        density: 220
+        restitution: 0.0
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: Bloodstream
+    bloodReagent: Blood
+    bloodMaxVolume: 300
+    bloodlossDamage:
+      types:
+        Bloodloss:
+          0.5
+    bloodlossHealDamage:
+      types:
+        Bloodloss:
+          -1
+  - type: Speech
+    speechSounds: Goliath
+    speechVerb: Reptilian
+    allowedEmotes: ['Scream', 'Laugh', 'Growl', 'Hiss', 'Trill', 'Snarl']
+  - type: Vocal
+    sounds:
+      Male: UnisexGoliath
+      Female: UnisexGoliath
+      Unsexed: UnisexGoliath
+  - type: SpamEmitSound
+    minInterval: 5
+    maxInterval: 15
+    sound:
+      collection: GoliathGrowls
+      params:
+        volume: 8
+        maxDistance: 20
+        variation: 0.05
+  - type: SoundWhileAlive
   - type: MovementSpeedModifier
-    baseWalkSpeed : 2.00
-    baseSprintSpeed : 2.00
+    baseWalkSpeed : 3.00
+    baseSprintSpeed : 3.00
+  - type: Damageable
+    damageModifierSet: Goliath
   - type: MobThresholds
     thresholds:
       0: Alive
-      250: Dead
+      500: Dead
   - type: MeleeWeapon
     soundHit:
-      path: "/Audio/Weapons/smash.ogg"
+      collection: AlienClaw
     angle: 0
     attackRate: 0.75
     animation: WeaponArcPunch
     damage:
       types:
+        Blunt: 10
         Slash: 10
         Piercing: 10
   - type: NpcFactionMember
@@ -95,7 +140,9 @@
     - id: FoodMeatGoliath
       amount: 3
     - id: MaterialGoliathHide1
-      amount: 3
+      amount: 1
+    - id: FoodRecoveredHivelordRemains
+      amount: 1
 
 - type: entity
   parent: BaseAction
