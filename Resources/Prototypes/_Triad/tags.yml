@@ -117,3 +117,7 @@
 # Wallmount recharger crafting tag
 - type: Tag
   id: RechargerElectronics
+
+# Things we don't want you to recycle, for example food with Omnizine in it
+- type: Tag
+  id: Ungrindable

@@ -494,8 +494,10 @@
       pen:
         maxVol: 30
         reagents:
-        - ReagentId: Omnizine
-          Quantity: 25
+        # Triad: Replaced old Omnizine with our new version, which has an OD of 20.
+        - ReagentId: OmnizineTriad
+          Quantity: 20
+        # End Triad
         - ReagentId: TranexamicAcid
           Quantity: 5
   - type: Hypospray
@@ -506,7 +508,8 @@
   - type: StaticPrice
     price: 500
   - type: Tag
-    tags: []
+    tags:
+      - Ungrindable # Triad: Make food with Omnizine not grindable
 
 - type: entity
   name: pen
