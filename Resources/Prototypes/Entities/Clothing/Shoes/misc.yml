@@ -206,10 +206,10 @@
     jumpSound: /Audio/Effects/Footsteps/suitstep2.ogg
   - type: ActionGrant
     actions:
-    - ActionGravityJump
+    - ActionGravityJumpEnhanced # Triad Added to seperate Jump Boots extra charge system from Modsuit variants
   - type: ItemActionGrant
     actions:
-    - ActionGravityJump
+    - ActionGravityJumpEnhanced # Triad Added to seperate Jump Boots extra charge system from Modsuit variants
     activeIfWorn: true
   - type: StaticPrice
     price: 220

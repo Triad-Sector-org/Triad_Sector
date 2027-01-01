@@ -11,3 +11,22 @@
   - type: InstantAction
     event: !type:OpenUiActionEvent
       key: enum.VoiceMimicryUiKey.Key
+      
+- type: entity
+  parent: BaseAction
+  id: ActionGravityJumpEnhanced
+  name: Jump
+  description: Activating the advanced propulsion system, you propel yourself a short distance in the direction of your gaze.
+  components:
+  - type: Action
+    useDelay: 0.5
+    icon:
+      sprite: Interface/Actions/jump.rsi
+      state: icon
+  - type: LimitedCharges
+    maxCharges: 2
+  - type: AutoRecharge
+    rechargeDuration: 8
+  - type: InstantAction
+    event: !type:GravityJumpEvent {}
+    
