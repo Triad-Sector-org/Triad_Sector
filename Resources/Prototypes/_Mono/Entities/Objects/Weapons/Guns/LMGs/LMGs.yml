@@ -40,11 +40,11 @@
         whitelistFailPopup: gun-magazine-whitelist-fail
       gun_chamber:
         name: Chamber
-        startingItem: Cartridge762x39mmFMJ
+        startingItem: Cartridge762x54mmRFMJ # Triad - changing to x54r
         priority: 1
         whitelist:
           tags:
-            - Cartridge762x39mmFMJ
+            - Cartridge762x54mmRFMJ # Triad - changing to x54r
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot

@@ -25,7 +25,7 @@
     minAngle: 24
     maxAngle: 45
     angleIncrease: 3
-    angleDecay: 20
+    angleDecay: 25 # Triad - Slight accuracy recovery buff
     fireRate: 8
     projectileSpeed: 55 # Mono
     selectedMode: FullAuto
@@ -70,7 +70,7 @@
       TDF: 0.2
   - type: SpeedModifiedOnWield # Mono
     walkModifier: 0.9
-    sprintModifier: 0.75
+    sprintModifier: 0.85 # Triad - Slight mobility buff
   - type: GunRequiresWield # Mono
   - type: WieldedCrosshair
     rsi:

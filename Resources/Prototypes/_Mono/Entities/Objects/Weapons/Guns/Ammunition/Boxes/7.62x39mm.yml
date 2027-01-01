@@ -180,27 +180,27 @@
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
 
-#big ammo boxes
-- type: entity
-  parent: BaseAmmoBox762x39mm
-  id: AmmoBox762x39mmBigFMJ
-  name: big ammunition box (7.62x39mm FMJ)
-  suffix: Big
-  components:
-  - type: Item
-    shape:
-    - 0,0,1,1
-  - type: BallisticAmmoProvider
-    capacity: 210 # 7 rifle mags
-    proto: Cartridge762x39mmFMJ
-  - type: Sprite
-    layers:
-    - state: base-b # Frontier: base-big<base-b
-      map: ["enum.GunVisualLayers.Base"]
-    - state: magb-1 # Frontier: mag-big-1<magb-1
-      map: ["enum.GunVisualLayers.Mag"]
-  - type: MagazineVisuals
-    magState: magb # Frontier: mag-big<magb
-    steps: 4
-    zeroVisible: false
-  - type: Appearance
+#big ammo boxes # Triad - no more feeding these to L6s
+#- type: entity
+#  parent: BaseAmmoBox762x39mm
+#  id: AmmoBox762x39mmBigFMJ
+#  name: big ammunition box (7.62x39mm FMJ)
+#  suffix: Big
+#  components:
+#  - type: Item
+#    shape:
+#    - 0,0,1,1
+#  - type: BallisticAmmoProvider
+#    capacity: 210 # 7 rifle mags
+#    proto: Cartridge762x39mmFMJ
+#  - type: Sprite
+#    layers:
+#    - state: base-b # Frontier: base-big<base-b
+#      map: ["enum.GunVisualLayers.Base"]
+#    - state: magb-1 # Frontier: mag-big-1<magb-1
+#      map: ["enum.GunVisualLayers.Mag"]
+#  - type: MagazineVisuals
+#    magState: magb # Frontier: mag-big<magb
+#    steps: 4
+#    zeroVisible: false
+#  - type: Appearance

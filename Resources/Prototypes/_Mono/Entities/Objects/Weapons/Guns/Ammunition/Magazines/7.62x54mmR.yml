@@ -48,6 +48,29 @@
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
 
+- type: entity # Triad - swapping to x54R
+  id: MagazineDP29
+  name: "DP-29 magazine (7.62x54mmR)"
+  parent: BaseMagazine762x54mmR
+  components:
+  - type: Tag
+    tags:
+      - MagazineDP29
+  - type: BallisticAmmoProvider
+    proto: Cartridge762x54mmRFMJ
+    capacity: 48
+  - type: Sprite
+    sprite: _Mono/Objects/Weapons/Guns/Ammunition/Magazine/dp29.rsi
+  - type: MagazineVisuals
+    magState: mag
+    steps: 8
+    zeroVisible: false
+  - type: Appearance
+  - type: StaticPrice
+    price: 50
+    vendPrice: 5000
+
+
 - type: entity
   id: Magazine762x54mmREmpty
   name: "magazine (7.62x54mmR any)"
