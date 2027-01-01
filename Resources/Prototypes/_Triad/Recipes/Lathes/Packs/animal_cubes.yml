@@ -1,0 +1,10 @@
+## Static
+
+- type: latheRecipePack
+  id: TriadSpeciesCubesStatic
+  recipes:
+  - ArachnidCube
+  - OviniaCube
+  - OniCube
+  - TajaranCube
+  - FeroxiCube
