@@ -38,12 +38,14 @@
     - map: [ "belt" ]
     - map: [ "back" ]
     - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
-    - map: [ "enum.HumanoidVisualLayers.Hair" ]
+    # - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
     - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
     - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
     - map: [ "enum.HumanoidVisualLayers.Tail" ]
     - map: [ "enum.HumanoidVisualLayers.Wings" ] # For IPC wings porting from SimpleStation
     - map: [ "balaclava" ]
+    - map: [ "maskalt" ] # Goob: Alternative mask layer
+    - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
     - map: [ "mask" ]
     - map: [ "head" ]
     - map: [ "neck" ]
@@ -375,8 +377,10 @@
     - map: [ "enum.HumanoidVisualLayers.TailOversuit" ] # DEN
     - map: [ "neck" ]
     - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
-    - map: [ "enum.HumanoidVisualLayers.Hair" ]
+    # - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
     - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
+    - map: [ "maskalt" ] # Goob: Alternative mask layer
+    - map: [ "enum.HumanoidVisualLayers.Hair" ] # Goob: Alternative mask layer
     - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
     - map: [ "enum.HumanoidVisualLayers.Tail" ]
     - map: [ "helmetcover" ]

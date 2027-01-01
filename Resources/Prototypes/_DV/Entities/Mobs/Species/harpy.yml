@@ -127,9 +127,11 @@
       state: "creampie_human"
       visible: false
     - map: [ "enum.HumanoidVisualLayers.RArmExtension" ] # Frontier
+    - map: [ "maskalt" ] # Goob: Alternative mask layer
     - map: [ "enum.HumanoidVisualLayers.Hair" ]
-    - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
+    # - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
     - map: [ "mask" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadTop" ] # Goob: Alternative mask layer
     - map: [ "head" ]
     - map: [ enum.InstrumentVisuals.Layer ]
       sprite: _DV/Effects/harpysinger.rsi
@@ -289,6 +291,7 @@
       state: "creampie_human"
       visible: false
     - map: [ "enum.HumanoidVisualLayers.RArmExtension" ] # Frontier
+    - map: [ "maskalt" ] # Goob: Alternative mask layer
     - map: [ "enum.HumanoidVisualLayers.Hair" ]
     - map: [ "mask" ]
     - map: [ "head" ]

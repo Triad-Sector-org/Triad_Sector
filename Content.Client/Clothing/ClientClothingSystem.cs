@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.DisplacementMap;
 using Content.Client.Inventory;
+using Content.Shared._Goobstation.Clothing;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
@@ -267,9 +268,19 @@ public sealed partial class ClientClothingSystem : ClothingSystem
             return;
         }
 
+        /* Goob start */
+        var slotLayerExists = false;
+        var index = 0;
+        var mapLayerEv = new GetActualMapLayerEvent(slot);
+        RaiseLocalEvent(equipment, ref mapLayerEv);
+        if (mapLayerEv.MapLayer != slot)
+            slotLayerExists = sprite.LayerMapTryGet(mapLayerEv.MapLayer, out index);
+
         // temporary, until layer draw depths get added. Basically: a layer with the key "slot" is being used as a
         // bookmark to determine where in the list of layers we should insert the clothing layers.
-        bool slotLayerExists = _sprite.LayerMapTryGet((equipee, sprite), slot, out var index, false);
+        if (!slotLayerExists)
+            slotLayerExists = sprite.LayerMapTryGet(slot, out index);
+        /* Goob end */
 
         // Select displacement maps
         var displacementData = inventory.Displacements.GetValueOrDefault(slot); //Default unsexed map
