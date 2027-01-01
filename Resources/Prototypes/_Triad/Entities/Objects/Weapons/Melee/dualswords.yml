@@ -1,0 +1,30 @@
+- type: entity
+  parent: BaseSword
+  id: DualSwords
+  name: dual corsair blades
+  description: A pair of incredibly light and ornate swords, style indicative of that of a pirates weapon. They slice through the air as easily as they do flesh, though lack the weight necessary to strike with much force.
+  components:
+  - type: Sprite
+    sprite: _DV/Objects/Weapons/Melee/dualswords.rsi
+  - type: MeleeWeapon
+    autoAttack: true
+    attackRate: 5
+    wideAnimationRotation: 225
+    swingLeft: true
+    damage:
+      types:
+        Slash: 5
+    soundHit:
+        path: /Audio/_Triad/Weapons/swordslice.ogg
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Slash: 5
+  - type: Item
+    sprite: _DV/Objects/Weapons/Melee/dualswords.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+    - suitStorage

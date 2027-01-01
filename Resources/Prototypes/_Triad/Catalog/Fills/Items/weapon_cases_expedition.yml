@@ -24,3 +24,13 @@
     contents:
     - id: EnergyDaggerLoud
       amount: 1
+
+- type: entity
+  parent: WeaponCaseLong
+  id: WeaponCaseLongDualSwords
+  suffix: Dungeon, Dual Swords
+  components:
+  - type: StorageFill
+    contents:
+    - id: DualSwords
+      amount: 1
