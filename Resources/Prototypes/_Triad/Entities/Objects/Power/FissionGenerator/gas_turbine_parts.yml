@@ -1,0 +1,25 @@
+#region blades
+- type: entity
+  id: PlastitaniumGasTurbineBlade
+  parent: BaseGasTurbineBlade
+  name: plastitanium gas turbine blade
+  components:
+  - type: GasTurbineBlade
+    material: Plastitanium
+  - type: PhysicalComposition
+    materialComposition:
+      Plastitanium: 1000
+# end region
+
+# region stators
+- type: entity
+  id: IriditeGasTurbineStator
+  parent: BaseGasTurbineStator
+  name: iridite gas turbine stator
+  components:
+  - type: GasTurbineStator
+    material: Iridite
+  - type: PhysicalComposition
+    materialComposition:
+      Iridite: 1000
+# end region

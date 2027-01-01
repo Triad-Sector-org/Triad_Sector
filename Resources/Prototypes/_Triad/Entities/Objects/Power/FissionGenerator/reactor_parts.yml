@@ -1,0 +1,85 @@
+#region materials
+- type: entity
+  id: ReactorPartMaterialIridite
+  abstract: true
+  components:
+  - type: ReactorPart
+    material: Iridite
+
+- type: entity
+  id: ReactorPartMaterialPlastitanium
+  abstract: true
+  components:
+  - type: ReactorPart
+    material: Plastitanium
+#end region
+
+#region fuel rods
+
+#end region
+
+#region control rods
+- type: entity
+  id: IriditeReactorControlRod
+  parent: [BaseReactorControlRod, ReactorPartMaterialIridite]
+  name: iridite control rod
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Plastitanium: 250
+      Iridite: 500
+
+- type: entity
+  id: PlastitaniumReactorControlRod
+  parent: [BaseReactorControlRod, ReactorPartMaterialPlastitanium]
+  name: plastitanium control rod
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 250
+      Plastitanium: 500
+#end region
+
+#region gas channels
+- type: entity
+  id: IriditeReactorGasChannel
+  parent: [BaseReactorGasChannel, ReactorPartMaterialIridite]
+  name: iridite gas channel
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Plastitanium: 250
+      Iridite: 250
+
+- type: entity
+  id: PlastitaniumReactorGasChannel
+  parent: [BaseReactorGasChannel, ReactorPartMaterialPlastitanium]
+  name: plastitanium gas channel
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 250
+      Plastitanium: 250
+#end region
+
+#region heat exchangers
+- type: entity
+  id: IriditeReactorHeatExchanger
+  parent: [BaseReactorHeatExchanger, ReactorPartMaterialIridite]
+  name: iridite heat exchanger
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Plastitanium: 250
+      Iridite: 275
+
+- type: entity
+  id: PlastitaniumReactorHeatExchanger
+  parent: [BaseReactorHeatExchanger, ReactorPartMaterialPlastitanium]
+  name: plastitanium heat exchanger
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      Steel: 250
+      Plastitanium: 275
+#end region

@@ -25,7 +25,7 @@
   id: BaseReactorFuelRod
   parent: BaseReactorPart # Triad: no BaseEngineeringContraband here
   abstract: true
-  name: Fuel Rod
+  name: fuel rod
   description: A fuel rod for a nuclear reactor.
   components:
   - type: ReactorPart
@@ -63,7 +63,7 @@
   id: BaseReactorControlRod
   parent: BaseReactorPart
   abstract: true
-  name: Control Rod
+  name: control rod
   description: A control rod assembly for a nuclear reactor.
   components:
   - type: ReactorPart
@@ -80,7 +80,7 @@
   id: BaseReactorGasChannel
   parent: BaseReactorPart
   abstract: true
-  name: Gas Channel Rod
+  name: gas channel rod
   description: A gas channel for a nuclear reactor.
   components:
   - type: ReactorPart
@@ -98,15 +98,15 @@
   id: BaseReactorHeatExchanger
   parent: BaseReactorPart
   abstract: true
-  name: Heat Exchanger Rod
+  name: heat exchanger rod
   description: A heat exchanger for a nuclear reactor.
   components:
   - type: ReactorPart
     iconStateInserted: "heat"
     iconStateCap: "heat_cap"
     neutronCrossSection: 0.1
-    thermalCrossSection: 35 #triad, up from 25, makes it worth using for transferring heat from reactor parts to gas channels
-    thermalMass: 15000 #Triad Much less thermal mass than base components (from base, 105000), allowing for faster heat transfer from actively heating/cooling parts
+    thermalCrossSection: 45 #triad, up from 25, makes it worth using for transferring heat from reactor parts to gas channels. Mathematically better in the majority of cases now, save for cost in parts/size.
+    thermalMass: 10000 #Triad A bit less thermal mass than base components (from base, 105000), allowing for a little more response for high thermal flux systems.
   - type: PhysicalComposition
     materialComposition:
       Steel: 250
@@ -175,13 +175,14 @@
   components:
   - type: ReactorPart
     material: Diamond
+
 #endregion
 
 #region Fuel Rods
 - type: entity
   id: CerenkiteReactorFuelRod
   parent: BaseReactorFuelRod
-  name: Cerenkite Fuel Rod # These are your basic, semi-harmless fuel rods
+  name: cerenkite fuel rod # These are your basic, semi-harmless fuel rods
   components:
   - type: ReactorPart
     material: Cerenkite
@@ -189,7 +190,7 @@
 - type: entity
   id: UraniumReactorFuelRod
   parent: BaseReactorFuelRod
-  name: Uranium Fuel Rod
+  name: uranium fuel rod
   components:
   - type: ReactorPart
     material: Uranium
@@ -197,7 +198,7 @@
 - type: entity
   id: PlutoniumReactorFuelRod
   parent: BaseReactorFuelRod
-  name: Plutonium Fuel Rod
+  name: plutonium fuel rod
   components:
   - type: ReactorPart
     material: Plutonium
@@ -218,7 +219,7 @@
 - type: entity
   id: BananiumReactorFuelRod
   parent: BaseReactorFuelRod
-  name: Bananium Fuel Rod
+  name: bananium fuel rod
   description: A honk rod for a nuclear reactor.
   components:
   - type: ReactorPart
@@ -227,7 +228,7 @@
 - type: entity
   id: PlasmaReactorFuelRod
   parent: BaseReactorFuelRod
-  name: Plasma Fuel Rod
+  name: plasma fuel rod
   components:
   - type: ReactorPart
     material: Plasma
@@ -235,7 +236,7 @@
 - type: entity
   id: UraniumGlassReactorFuelRod
   parent: BaseReactorFuelRod
-  name: Uranium Glass Fuel Rod
+  name: uranium glass fuel rod
   components:
   - type: ReactorPart
     material: UraniumGlass
@@ -244,7 +245,7 @@
   id: MeatReactorFuelRod
   parent: BaseReactorFuelRod
   suffix: Admeme
-  name: Meat Fuel Rod
+  name: meat fuel rod
   description: A fuel rod fo- wait, is it alive?
   components:
   - type: ReactorPart
@@ -261,7 +262,7 @@
 - type: entity
   id: BohrumReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialBohrum]
-  name: Bohrum Control Rod # what the crew start with
+  name: bohrum control rod # what the crew start with
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -271,7 +272,7 @@
 - type: entity
   id: SteelReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialSteel]
-  name: Steel Control Rod
+  name: steel control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -280,7 +281,7 @@
 - type: entity
   id: GoldReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialGold]
-  name: Gold Control Rod
+  name: gold control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -290,7 +291,7 @@
 - type: entity
   id: SilverReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialSilver]
-  name: Silver Control Rod
+  name: silver control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -300,7 +301,7 @@
 - type: entity
   id: BrassReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialBrass]
-  name: Brass Control Rod
+  name: brass control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -310,7 +311,7 @@
 - type: entity
   id: PlasteelReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialPlasteel]
-  name: Plasteel Control Rod
+  name: plasteel control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -320,7 +321,7 @@
 - type: entity
   id: GlassReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialGlass]
-  name: Glass Control Rod
+  name: glass control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -330,7 +331,7 @@
 - type: entity
   id: PlasmaGlassReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialPlasmaGlass]
-  name: Plasma Glass Control Rod
+  name: plasma glass control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -340,7 +341,7 @@
 - type: entity
   id: DiamondReactorControlRod
   parent: [BaseReactorControlRod, ReactorPartMaterialDiamond]
-  name: Diamond Control Rod
+  name: diamond control rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -352,7 +353,7 @@
 - type: entity
   id: SteelReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialSteel]
-  name: Steel Gas Channel Rod
+  name: steel gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -361,7 +362,7 @@
 - type: entity
   id: GoldReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialGold]
-  name: Gold Gas Channel Rod
+  name: gold gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -371,7 +372,7 @@
 - type: entity
   id: SilverReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialSilver]
-  name: Silver Gas Channel Rod
+  name: silver gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -381,7 +382,7 @@
 - type: entity
   id: BrassReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialBrass]
-  name: Brass Gas Channel Rod
+  name: brass gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -391,7 +392,7 @@
 - type: entity
   id: PlasteelReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialPlasteel]
-  name: Plasteel Gas Channel Rod
+  name: plasteel gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -401,7 +402,7 @@
 - type: entity
   id: GlassReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialGlass]
-  name: Glass Gas Channel Rod
+  name: glass gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -411,7 +412,7 @@
 - type: entity
   id: PlasmaGlassReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialPlasmaGlass]
-  name: Plasma Glass Gas Channel Rod
+  name: plasma glass gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -421,19 +422,20 @@
 - type: entity
   id: DiamondReactorGasChannel
   parent: [BaseReactorGasChannel, ReactorPartMaterialDiamond]
-  name: Diamond Gas Channel Rod
+  name: diamond gas channel rod
   components:
   - type: PhysicalComposition
     materialComposition:
       Steel: 250
       Diamond: 250
+
 #endregion
 
 #region Heat Exchanger Rods
 - type: entity
   id: SteelReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialSteel]
-  name: Steel Heat Exchanger Rod
+  name: steel heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -442,7 +444,7 @@
 - type: entity
   id: GoldReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialGold]
-  name: Gold Heat Exchanger Rod
+  name: gold heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -452,7 +454,7 @@
 - type: entity
   id: SilverReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialSilver]
-  name: Silver Heat Exchanger Rod
+  name: silver heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -462,7 +464,7 @@
 - type: entity
   id: BrassReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialBrass]
-  name: Brass Heat Exchanger Rod
+  name: brass heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -472,7 +474,7 @@
 - type: entity
   id: PlasteelReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialPlasteel]
-  name: Plasteel Heat Exchanger Rod
+  name: plasteel heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -482,7 +484,7 @@
 - type: entity
   id: GlassReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialGlass]
-  name: Glass Heat Exchanger Rod
+  name: glass heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -492,7 +494,7 @@
 - type: entity
   id: PlasmaGlassReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialPlasmaGlass]
-  name: Plasma Glass Heat Exchanger Rod
+  name: plasma glass heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
@@ -502,12 +504,13 @@
 - type: entity
   id: DiamondReactorHeatExchanger
   parent: [BaseReactorHeatExchanger, ReactorPartMaterialDiamond]
-  name: Diamond Heat Exchanger Rod
+  name: diamond heat exchanger rod
   components:
   - type: PhysicalComposition
     materialComposition:
       Steel: 250
       Diamond: 275
+
 #endregion
 
 # Parts to chose from for a random prefab

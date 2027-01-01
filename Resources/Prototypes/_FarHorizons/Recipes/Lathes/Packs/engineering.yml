@@ -27,6 +27,7 @@
   - SteelGasTurbineBlade
   - SteelGasTurbineStator
 
+
 - type: latheRecipePack
   id: ReactorFuelRods
   recipes:
@@ -35,7 +36,6 @@
   - BananiumReactorFuelRod
   - PlasmaReactorFuelRod
   - UraniumGlassReactorFuelRod
-  - GeneratorRTGFlatpack # Triad
 
 - type: latheRecipePack
   id: ReactorControlRods
@@ -45,6 +45,8 @@
   - PlasteelReactorControlRod
   - PlasmaGlassReactorControlRod
   - DiamondReactorControlRod
+  - IriditeReactorControlRod #Triad, added new parts.
+  - PlastitaniumReactorControlRod #Triad, added new parts.
 
 - type: latheRecipePack
   id: ReactorGasChannels
@@ -54,6 +56,8 @@
   - PlasteelReactorGasChannel
   - PlasmaGlassReactorGasChannel
   - DiamondReactorGasChannel
+  - IriditeReactorGasChannel #Triad, added new parts.
+  - PlastitaniumReactorGasChannel #Triad, added new parts.
 
 - type: latheRecipePack
   id: ReactorHeatExchangers
@@ -63,6 +67,8 @@
   - PlasteelReactorHeatExchanger
   - PlasmaGlassReactorHeatExchanger
   - DiamondReactorHeatExchanger
+  - IriditeReactorHeatExchanger #Triad, added new parts.
+  - PlastitaniumReactorHeatExchanger #Triad, added new parts.
 
 - type: latheRecipePack
   id: GasTurbineBlades
@@ -71,9 +77,11 @@
   - DiamondGasTurbineBlade
   - GoldGasTurbineBlade
   - PlasteelGasTurbineBlade
+  - PlastitaniumGasTurbineBlade #Triad, added new parts.
 
 - type: latheRecipePack
   id: GasTurbineStators
   recipes:
   - SilverGasTurbineStator
   - GoldGasTurbineStator
+  - IriditeGasTurbineStator #Triad, added new parts.
