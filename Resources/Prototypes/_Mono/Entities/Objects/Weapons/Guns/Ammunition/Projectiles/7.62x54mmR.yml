@@ -7,8 +7,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 45
-    armorPenetration: 0.1
+        Piercing: 38 # 45 > 38
+    armorPenetration: 0.4 # 0.1 > 0.4 - Triad AP rework
 
 - type: entity
   id: Bullet762x54mmRPractice
@@ -67,9 +67,9 @@
   - type: Projectile
     damage:
       types:
-        Slash: 5
-        Piercing: 45
-    armorPenetration: -0.5
+        #Slash: 5
+        Piercing: 50 # 45 > 50
+    armorPenetration: -1 # -0.5 > -1 - Triad AP rework - this and RIP should only be more effective than FMJ at ~25% armor.
 
 - type: entity
   id: Bullet762x54mmRRIP
@@ -80,9 +80,9 @@
   - type: Projectile
     damage:
       types:
-        Slash: 10
-        Piercing: 60
-    armorPenetration: -0.95
+        #Slash: 10
+        Piercing: 70 # 60 > 70
+    armorPenetration: -2 # -0.95 > -2 - Triad AP rework
 
 #armor-piercing:
 
@@ -96,5 +96,5 @@
     damage:
       types:
         Piercing: 20
-        Structural: 40
+        Structural: 60 # 40 > 60 #Triad AP rework - Fullcaliber AP is an antistructural round
     armorPenetration: 0.8

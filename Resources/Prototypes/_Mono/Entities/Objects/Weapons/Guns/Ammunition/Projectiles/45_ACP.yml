@@ -7,9 +7,9 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 20
-        Structural: 20
-    armorPenetration: 0.2
+        Piercing: 26 # 20 > 26
+        #Structural: 20
+    armorPenetration: -0.5 # 0.2 > -0.5 Triad AP rebalance - Pistol FMJ given negative AP
 
 - type: entity
   id: Bullet45_ACPPractice
@@ -84,9 +84,10 @@
   - type: Projectile
     damage:
       types:
-        Slash: 4
-        Piercing: 32
-    armorPenetration: -0.7
+        #Slash: 4
+        Piercing: 33 # 32 > 33
+    #armorPenetration: -0.7
+    armorPenetration: -1.5 # -0.7 > -1.5 - Triad AP rework - this and RIP should only be more effective than FMJ at ~15-20% armor.
 
 - type: entity
   id: Bullet45_ACPRIP
@@ -97,9 +98,9 @@
   - type: Projectile
     damage:
       types:
-        Slash: 7
-        Piercing: 42
-    armorPenetration: -0.95
+        #Slash: 7
+        Piercing: 45 # 42 > 45
+    armorPenetration: -3 # -0.95 > -3 - Triad AP rework
 
 #armor-piercing:
 
@@ -112,6 +113,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 16
-        Structural: 40
-    armorPenetration: 0.7
+        #Piercing: 16
+        Piercing: 20
+        #Structural: 40
+    armorPenetration: 0.3 # 0.7 > 0.3 Triad AP rework - Pistol AP rounds cross over with FMJ at ~25% armor

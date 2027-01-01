@@ -7,8 +7,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 23
-    armorPenetration: 0.1
+        Piercing: 25 #23 > 25
+    # armorPenetration: 0.1 - Triad AP rebalance
 
 - type: entity
   id: Bullet556x45mmPractice
@@ -68,9 +68,9 @@
   - type: Projectile
     damage:
       types:
-        Slash: 4
-        Piercing: 30
-    armorPenetration: -0.55
+        # Slash: 4
+        Piercing: 34 # 30 > 34
+    armorPenetration: -1 # -0.55 > -1 - Triad AP rework - this and RIP should only be more effective than FMJ at ~25% armor.
 
 - type: entity
   id: Bullet556x45mmRIP
@@ -81,11 +81,9 @@
   - type: Projectile
     damage:
       types:
-        Slash: 7
-        Piercing: 37
-    armorPenetration: -0.9
-
-#armor-piercing:
+        #Slash: 7
+        Piercing: 44 # 37 > 44
+    armorPenetration: -2 #-0.9 > -2 - Triad AP rework
 
 - type: entity
   id: Bullet556x45mmPlasteelAP
@@ -96,6 +94,6 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 10
-        Structural: 35
-    armorPenetration: 0.7
+        Piercing: 18 # 10 > 18
+        #Structural: 35 #structural nuked for now
+    armorPenetration: 0.65 # 0.7 > 0.65 Triad AP rework - Superior to FMJ for armor >=40%

@@ -7,8 +7,8 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 35 # Triad: 24->35 since it's a full-power rifle round now.
-    armorPenetration: 0.075
+        Piercing: 30 # 24 > 30
+    armorPenetration: 0.4 # 0.075 > 0.4 - Triad AP rebalance
 
 - type: entity
   id: Bullet68x52mmCaselessPractice
@@ -44,11 +44,9 @@
   - type: Projectile
     damage:
       types:
-        # Triad: Increased damage since it's a full-power rifle round now.
-        Slash: 6 # 4->6
-        Piercing: 42 # 29->42
-        # End Triad
-    armorPenetration: -0.525
+        #Slash: 4
+        Piercing: 48 # 29 > 48
+    armorPenetration: -1 # -0.525 > -1 #Triad AP rework - this and RIP should only be more effective than FMJ at ~25% armor.
 
 - type: entity
   id: Bullet68x52mmCaselessRIP
@@ -59,11 +57,9 @@
   - type: Projectile
     damage:
       types:
-        # Triad: Increased damage since it's a full-power rifle round now.
-        Slash: 9 # 6->9
-        Piercing: 51 # 35->51
-        # End Triad
-    armorPenetration: -0.8
+        # Slash: 6
+        Pierce: 60 # 35 > 60
+    armorPenetration: -2 # 0.8 > -2 - Triad AP rework
 
 #armor-piercing:
 
@@ -76,8 +72,6 @@
   - type: Projectile
     damage:
       types:
-        # Triad: Increased damage since it's a full-power rifle round now.
         Piercing: 16 # 11->16
-        Structural: 51 # 35->51
-        # End Triad
+        Structural: 60 # 35 > 60 - Triad AP rework - Fullcaliber AP is an antistructural round
     armorPenetration: 0.65
