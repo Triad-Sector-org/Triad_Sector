@@ -82,8 +82,17 @@
         6
       AggroVisionRadius: !type:Single
         10
-  - type: NPCUseActionOnTarget
-    actionId: ActionGoliathTentacle
+  # Triad start: tentacle through NPCAbilities, replaces NPCUseActionOnTarget
+  - type: NPCAbilities
+    abilities:
+    - id: Tentacle
+      maxRange: 10
+      requireLOS: false
+      initialCooldown: 0
+      cooldown: 0 # The action's own useDelay (8 s) limits it
+      effect: !type:ActionEffect
+        action: ActionGoliathTentacle
+  # Triad end
   - type: Tag
     tags:
     - CannotSuicide

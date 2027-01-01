@@ -1,6 +1,10 @@
 using System.Numerics;
 using Content.Server.Destructible; // Mono
 using Content.Server.NPC.Components;
+using Content.Server._Triad.NPC; // Triad
+using Content.Server._Triad.NPC.Abilities; // Triad
+using Content.Server._Triad.NPC.Accuracy; // Triad
+using Content.Shared._Triad.NPC; // Triad
 using Content.Shared._Goobstation.Weapons.SmartGun;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
@@ -22,6 +26,10 @@ public sealed partial class NPCCombatSystem
     [Dependency] private RotateToFaceSystem _rotate = default!;
     [Dependency] private SharedLaserPointerSystem _pointer = default!; // Goobstation
     [Dependency] private DestructibleSystem _destructible = default!;
+    [Dependency] private FactionIFFSystem _iff = default!; // Triad
+    [Dependency] private NPCAbilitySystem _abilities = default!; // Triad
+    [Dependency] private NPCAccuracySystem _accuracy = default!; // Triad
+    [Dependency] private NPCGunObstacleSystem _gunObstacle = default!; // Triad
 
     private EntityQuery<CombatModeComponent> _combatQuery;
     private EntityQuery<NPCSteeringComponent> _steeringQuery;
@@ -161,7 +169,11 @@ public sealed partial class NPCCombatSystem
             {
                 comp.LOSAccumulator += UnoccludedCooldown;
                 // Mono
-                comp.TargetInLOS = InRangeGoodTarget((gunUid, gun), uid, comp.Target, distance, comp.ShotsThreshold, comp.ObstructedMask, comp.BulletMask);
+                comp.TargetInLOS = InRangeGoodTarget((gunUid, gun), uid, comp.Target, distance, comp.ShotsThreshold, comp.ObstructedMask | _gunObstacle.GetHitMask(gunUid), comp.BulletMask); // Triad: bullet guns also see glass and grilles, so they break or avoid them; lasers see through
+                // Triad start: seen through breakable glass, so shoot through it
+                if (!comp.TargetInLOS)
+                    comp.TargetInLOS = _gunObstacle.SeesThroughGlass(uid, gunUid, comp.Target, distance);
+                // Triad end
             }
 
             if (!comp.TargetInLOS)
@@ -174,6 +186,8 @@ public sealed partial class NPCCombatSystem
                     steering.ForceMove = true;
                 }
 
+                _accuracy.ResetSettle(uid); // Triad
+
                 UpdatePointerLine(gunUid, targetPos, worldPos, comp.Target); // Goobstation
                 continue;
             }
@@ -185,20 +199,22 @@ public sealed partial class NPCCombatSystem
 
             comp.ShootAccumulator += frameTime;
 
-            if (comp.ShootAccumulator < comp.ShootDelay)
+            var accuracy = _accuracy.GetValues(uid); // Triad
+            if (comp.ShootAccumulator < (accuracy?.ReactionTime ?? comp.ShootDelay)) // Triad: NPC reaction time
             {
                 UpdatePointerLine(gunUid, targetPos, worldPos, comp.Target); // Goobstation
                 continue;
             }
 
             var mapVelocity = targetBody.LinearVelocity;
-            var targetSpot = targetPos + mapVelocity * distance / ShootSpeed;
+            var targetSpot = targetPos + mapVelocity * (distance / ShootSpeed * (accuracy?.LeadAccuracy ?? 1f)); // Triad: NPC lead accuracy
 
             // If we have a max rotation speed then do that.
             var goalRotation = (targetSpot - worldPos).ToWorldAngle();
             var rotationSpeed = comp.RotationSpeed;
 
-            if (!_rotate.TryRotateTo(uid, goalRotation, frameTime, comp.AccuracyThreshold, rotationSpeed?.Theta ?? double.MaxValue, xform))
+            var facingTolerance = accuracy?.FacingTolerance is { } facing ? Angle.FromDegrees(facing) : comp.AccuracyThreshold; // Triad: NPC facing tolerance
+            if (!_rotate.TryRotateTo(uid, goalRotation, frameTime, facingTolerance, rotationSpeed?.Theta ?? double.MaxValue, xform)) // Triad
             {
                 UpdatePointerLine(gunUid, targetPos, worldPos, comp.Target); // Goobstation
                 continue;
@@ -233,11 +249,23 @@ public sealed partial class NPCCombatSystem
 
             UpdatePointerLine(gunUid, targetPos, worldPos, comp.Target); // Goobstation
 
+            // Triad start: hold fire while throwing a grenade
+            if (_abilities.IsWindingUp(uid))
+                continue;
+            // Triad end
             if (gun.NextFire > _timing.CurTime)
             {
-                return;
+                continue; // Triad: was return, skip only this NPC, not every NPC after it
             }
 
+            // Triad start: NPC aim error
+            if (_accuracy.TryApplyShotError(uid, comp.Target, xform.MapID, worldPos, targetPos, distance, ref targetSpot))
+            {
+                targetCordinates = _mapSystem.TryFindGridAt(xform.MapID, targetSpot, out var shotGridUid, out var shotGrid)
+                    ? new EntityCoordinates(shotGridUid, _mapSystem.WorldToLocal(shotGridUid, shotGrid, targetSpot))
+                    : new EntityCoordinates(xform.MapUid!.Value, targetSpot);
+            }
+            // Triad end
             _gun.SetTarget(gun, comp.Target); // Frontier - This ensures that the bullet won't fly over the target if it's downed
             _gun.AttemptShoot(uid, gunUid, gun, targetCordinates);
         }
@@ -280,9 +308,16 @@ public sealed partial class NPCCombatSystem
         var destroyAccum = 0f;
         var firerate = gun.Comp.FireRateModified;
         var threshold = shotsThreshold;
+        // Triad start: faction IFF
+        var hasIff = _iff.TryGetIFFShooter(source, out var iffShooter);
+        // Triad end
         // For consistency with NPC steering.                                                  // Mono
         return _interaction.InRangeUnobstructed(source, target, distance + 0.1f, obstructedMask,
             predicate: (EntityUid uid) => {
+                // Triad start: allies don't block the shot
+                if (hasIff && _iff.IsFriendlyTo(iffShooter, uid))
+                    return true;
+                // Triad end
                 if (_physicsQuery.TryGetComponent(uid, out var physics)
                     && (physics.CollisionLayer & (int)bulletMask) == 0
                 ) // this will collide with the bullet

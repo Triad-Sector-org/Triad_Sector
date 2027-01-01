@@ -28,6 +28,7 @@ public sealed partial class HTNSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private NPCUtilitySystem _utility = default!;
+    [Dependency] private Content.Server._Triad.NPC.NPCDebugSystem _eclipseDebug = default!; // Triad
     // Frontier
     [Dependency] private WorldControllerSystem _world = default!;
     [Dependency] private TransformSystem _transform = default!;
@@ -221,23 +222,14 @@ public sealed partial class HTNSystem : EntitySystem
             {
                 if (comp.PlanningJob.Exception != null)
                 {
-                    // Triad: contain the failure to this NPC instead of rethrowing into the tick.
-                    // Upstream rethrows, which aborts every remaining NPC's update this frame and can
-                    // take the server down over one malformed domain. Quarantine: log loudly, strip
-                    // the brain, keep everyone else running. DebugTools.Assert preserves the
-                    // crash-loudly-in-dev property so bad domains still get fixed.
+                    // Triad start: quarantine only this NPC instead of rethrowing into the tick
                     var exc = comp.PlanningJob.Exception;
                     Log.Error($"Received exception on planning job for {ToPrettyString(uid)}, root task {comp.RootTask}, quarantining NPC:\n{exc}");
                     _npc.SleepNPC(uid);
                     RemComp<HTNComponent>(uid);
                     DebugTools.Assert(false, $"HTN planning job threw for {ToPrettyString(uid)}: {exc.Message}");
                     continue;
-                    // Triad: end of quarantine block; upstream code below was:
-                    // Log.Fatal($"Received exception on planning job for {uid}!");
-                    // _npc.SleepNPC(uid);
-                    // var exc = comp.PlanningJob.Exception;
-                    // RemComp<HTNComponent>(uid);
-                    // throw exc;
+                    // Triad end
                 }
 
                 // If a new planning job has finished then handle it.
@@ -252,14 +244,16 @@ public sealed partial class HTNSystem : EntitySystem
                     var oldMtr = comp.Plan.BranchTraversalRecord;
                     var mtr = comp.PlanningJob.Result.BranchTraversalRecord;
 
-                    for (var i = 0; i < oldMtr.Count; i++)
+                    // Triad start: the first differing branch decides, so a worse root branch can't win
+                    for (var i = 0; i < oldMtr.Count && i < mtr.Count; i++)
                     {
-                        if (i < mtr.Count && oldMtr[i] > mtr[i])
-                        {
-                            newPlanBetter = true;
-                            break;
-                        }
+                        if (oldMtr[i] == mtr[i])
+                            continue;
+
+                        newPlanBetter = mtr[i] < oldMtr[i];
+                        break;
                     }
+                    // Triad end
                 }
 
                 if (comp.Plan == null || newPlanBetter)
@@ -279,6 +273,8 @@ public sealed partial class HTNSystem : EntitySystem
                     {
                         StartupTask(comp.Plan.Tasks[comp.Plan.Index], comp.Blackboard, comp.Plan.Effects[comp.Plan.Index]);
                     }
+
+                    _eclipseDebug.ReportPlan(uid, comp); // Triad
 
                     // Send debug info
                     foreach (var session in _subscribers)
@@ -312,7 +308,7 @@ public sealed partial class HTNSystem : EntitySystem
                 comp.PlanningToken = null;
             }
 
-            Update(comp, frameTime);
+            Update(uid, comp, frameTime); // Triad: uid for NPC debug
             count++;
             updates++;
         }
@@ -366,7 +362,7 @@ public sealed partial class HTNSystem : EntitySystem
         throw new NotImplementedException();
     }
 
-    private void Update(HTNComponent component, float frameTime)
+    private void Update(EntityUid uid, HTNComponent component, float frameTime) // Triad: uid for NPC debug
     {
         // If we're not planning then countdown to next one.
         if (component.PlanningJob == null)
@@ -416,6 +412,7 @@ public sealed partial class HTNSystem : EntitySystem
                 case HTNOperatorStatus.Continuing:
                     break;
                 case HTNOperatorStatus.Failed:
+                    _eclipseDebug.ReportTask(uid, currentTask, "failed"); // Triad
                     ShutdownTask(currentOperator, blackboard, status);
                     ShutdownPlan(component);
                     break;
@@ -427,12 +424,14 @@ public sealed partial class HTNSystem : EntitySystem
                     // Plan finished!
                     if (component.Plan.Tasks.Count <= component.Plan.Index)
                     {
+                        _eclipseDebug.Report(uid, "plan finished"); // Triad
                         ShutdownPlan(component);
                         break;
                     }
 
                     ConditionalShutdown(component.Plan, currentOperator, blackboard, HTNPlanState.TaskFinished);
                     StartupTask(component.Plan.Tasks[component.Plan.Index], component.Blackboard, component.Plan.Effects[component.Plan.Index]);
+                    _eclipseDebug.ReportTask(uid, component.Plan.CurrentTask, "started"); // Triad
                     break;
                 default:
                     throw new InvalidOperationException();
