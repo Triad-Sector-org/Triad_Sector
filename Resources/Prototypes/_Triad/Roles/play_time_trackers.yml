@@ -1,4 +1,7 @@
 - type: playTimeTracker
+  id: MdMedic
+
+- type: playTimeTracker
   id: JobTdfChiefEnforcer
 
 - type: playTimeTracker

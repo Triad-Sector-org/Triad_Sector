@@ -13,21 +13,6 @@
     - sprite: Mobs/Silicon/chassis.rsi
       state: robot_e
 
-#MD
-
-- type: entity
-  id: SpawnPointMdMedic
-  parent: SpawnPointJobBase
-  name: Emergency Responder
-  components:
-  - type: SpawnPoint
-    job_id: MdMedic
-  - type: Sprite
-    sprite: _NF/Markers/jobs.rsi
-    layers:
-      - state: green
-      - state: medic
-
 #TSF
 
 - type: entity

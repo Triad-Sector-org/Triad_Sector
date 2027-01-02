@@ -8,9 +8,6 @@ job-supervisors-ussp-highcomm = the Nova Cygni command.
 job-supervisors-ussp-commissars = the Commissar
 job-supervisors-ussp-sergeant = the Serzhants
 
-# MARK: MD
-job-name-md-medic = Emergency Responder
-
 # MARK: TSF
 job-name-tsf-engineer = TSFMC Engineer
 job-name-tsf-borg = TSFMC Cyborg

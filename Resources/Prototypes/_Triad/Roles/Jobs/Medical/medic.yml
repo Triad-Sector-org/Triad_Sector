@@ -5,7 +5,7 @@
   playTimeTracker: MdMedic
   requirements:
     - !type:OverallPlaytimeRequirement
-      time: 27000 # 7.5 hours - Half by Triad
+      time: 27000 # 7.5 hours
   startingGear: MdMedicGear
   alwaysUseSpawner: true
   icon: "JobIconMedicalDoctor"
@@ -20,11 +20,11 @@
   accessGroups:
   - GeneralAccess
   - AllAccessColonial
-  ranks: # Triad, ranks
+  ranks:
     RankEmergencyResponder: []
   special:
   - !type:AddImplantSpecial
-    implants: [ MindShieldImplant ] # Triad - removed tracking implant
+    implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: NpcFactionMember

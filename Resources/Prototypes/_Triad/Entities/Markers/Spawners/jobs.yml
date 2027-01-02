@@ -7,6 +7,19 @@
     sprite: _Triad/Markers/jobs.rsi
 
 - type: entity
+  parent: SpawnPointJobTriadBase
+  id: SpawnPointMdMedic
+  name: Emergency Responder
+  components:
+  - type: SpawnPoint
+    job_id: MdMedic
+  - type: Sprite
+    sprite: _NF/Markers/jobs.rsi
+    layers:
+      - state: green
+      - state: medic
+
+- type: entity
   id: SpawnPointTdfChiefEnforcer
   parent: SpawnPointJobTriadBase
   name: TDF chief enforcer

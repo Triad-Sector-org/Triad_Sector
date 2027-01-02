@@ -16,6 +16,9 @@ job-description-contractor = Fulfill your own goals out in the Auric District.
 job-description-mercenary = Execute the bidding of anyone- for the right price.
 job-description-pilot = Pilot spaceships from point A to B, outmaneuver enemies, dodge asteroids and other ships.
 
+# Medical
+job-description-md-medic = Traverse the space to provide life-saving care aboard a medical vessel. Stabilize crew with medicine, synthesize medicine, and revive the fallen. ensure the unrecoverable deceased are respectfully secured in the morgue and cloned.
+
 # TFA Colonial Personnel
 job-description-sr = Handle access reassignment fairly using your ID console, manage the TFA's stations, and ensure TFA colonial personnel are doing their jobs.
 job-description-stc = Expertly de-conflict the space around the station and help the Colonial Outpost issue fines for overdocked ships.
