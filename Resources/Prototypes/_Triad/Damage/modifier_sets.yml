@@ -9,3 +9,19 @@
   flatReductions:
     Piercing: 2.5
     Structural: 2.5
+
+- type: damageModifierSet
+  id: MonolithicEntityModifier
+  coefficients:
+    Blunt: 0.75
+    Slash: 0.25
+    Piercing: 0.5
+    Heat: 0.5
+    Shock: 0
+    Structural: 0.1
+  flatReductions:
+    Blunt: 5
+    Slash: 5
+    Piercing: 5
+    Heat: 5
+    Structural: 10

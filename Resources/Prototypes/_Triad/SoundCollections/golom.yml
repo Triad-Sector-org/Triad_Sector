@@ -1,0 +1,8 @@
+- type: soundCollection
+  id: GolomSounds
+  files:
+  - /Audio/_Triad/Effects/Golom/golom1.ogg
+  - /Audio/_Triad/Effects/Golom/golom2.ogg
+  - /Audio/_Triad/Effects/Golom/golom3.ogg
+  - /Audio/_Triad/Effects/Golom/golom4.ogg
+  - /Audio/_Triad/Effects/Golom/golom5.ogg

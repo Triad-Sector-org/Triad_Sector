@@ -4957,72 +4957,72 @@ entities:
       parent: 1668
       rot: -1.5707963267948966 rad
       pos: 4.0532403,7.60717
-    missingComponents:
-    - Item
-    - StaticPrice
-    - Pullable
-    - Contraband
+#    missingComponents: # Why was this here? The shards are the pay of the Fragment, no?
+#    - Item
+#    - StaticPrice
+#    - Pullable
+#    - Contraband
   - uid: 412
     components:
     - type: Transform
       parent: 1668
       pos: 3.1001153,8.13842
-    missingComponents:
-    - Item
-    - StaticPrice
-    - Pullable
-    - Contraband
+#    missingComponents: # Why was this here? The shards are the pay of the Fragment, no?
+#    - Item
+#    - StaticPrice
+#    - Pullable
+#    - Contraband
   - uid: 487
     components:
     - type: Transform
       parent: 1668
       pos: 3.1001153,7.79467
-    missingComponents:
-    - Item
-    - StaticPrice
-    - Pullable
-    - Contraband
+#    missingComponents: # Why was this here? The shards are the pay of the Fragment, no?
+#    - Item
+#    - StaticPrice
+#    - Pullable
+#    - Contraband
   - uid: 625
     components:
     - type: Transform
       parent: 1668
       rot: -1.5707963267948966 rad
       pos: 3.2876153,8.38842
-    missingComponents:
-    - Item
-    - StaticPrice
-    - Pullable
-    - Contraband
+#    missingComponents: # Why was this here? The shards are the pay of the Fragment, no?
+#    - Item
+#    - StaticPrice
+#    - Pullable
+#    - Contraband
   - uid: 1049
     components:
     - type: Transform
       parent: 1668
       pos: 4.1313653,7.747795
-    missingComponents:
-    - Item
-    - StaticPrice
-    - Pullable
-    - Contraband
+#    missingComponents: # Why was this here? The shards are the pay of the Fragment, no?
+#    - Item
+#    - StaticPrice
+#    - Pullable
+#    - Contraband
   - uid: 1056
     components:
     - type: Transform
       parent: 1668
       pos: 4.2876153,8.07592
-    missingComponents:
-    - Item
-    - StaticPrice
-    - Pullable
-    - Contraband
+#    missingComponents: # Why was this here? The shards are the pay of the Fragment, no?
+#    - Item
+#    - StaticPrice
+#    - Pullable
+#    - Contraband
   - uid: 1059
     components:
     - type: Transform
       parent: 1668
       pos: 4.4438653,8.41967
-    missingComponents:
-    - Item
-    - StaticPrice
-    - Pullable
-    - Contraband
+#    missingComponents: # Why was this here? The shards are the pay of the Fragment, no?
+#    - Item
+#    - StaticPrice
+#    - Pullable
+#    - Contraband
 - proto: NFSalvageMaterialCrateSpawner
   entities:
   - uid: 1044

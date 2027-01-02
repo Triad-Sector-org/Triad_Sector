@@ -161,8 +161,8 @@
         layer:
         - MobLayer
   - type: Damageable
-    damageContainer: Inorganic
-    damageModifierSet: RGlass
+    damageContainer: StructuralInorganic
+    damageModifierSet: MonolithicEntityModifier
   - type: PassiveDamage
     allowedStates:
     - Alive
@@ -218,7 +218,7 @@
     solution: chemicals
   - type: Bloodstream
     bloodReagent: Gestalzitine
-    bloodMaxVolume: 0.01
+    bloodMaxVolume: 0.5 # Traid - Upped from 0.01 to 0.5 to allow practical harvesting
   - type: NightVision
     relayOverlay: false
     goggleEffect: true
@@ -410,6 +410,22 @@
             sprite: _Triad/Effects/plasma_burns.rsi
             state: plasma-humanoid
             visible: true
+  - type: SpamEmitSound
+    minInterval: 5
+    maxInterval: 15
+    sound:
+      collection: GolomSounds
+      params:
+        volume: 8
+        maxDistance: 20
+        variation: 0.05
+  - type: SoundWhileAlive
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/_Triad/Effects/Golom/golomstep.ogg
+      params:
+        variation: 0.05
+        volume: -3  
   - type: DamageStateVisuals
     states:
       Alive:
