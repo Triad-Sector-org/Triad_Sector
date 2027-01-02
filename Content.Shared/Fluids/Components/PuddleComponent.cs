@@ -40,5 +40,12 @@ namespace Content.Shared.Fluids.Components
         [ViewVariables]
         public Entity<SolutionComponent>? Solution;
 
+        // Funky - footprints: lets a puddle-like entity skip slowing people and changing their footstep sound
+        [DataField]
+        public bool AffectsMovement = true;
+
+        [DataField]
+        public bool AffectsSound = true;
+
     }
 }

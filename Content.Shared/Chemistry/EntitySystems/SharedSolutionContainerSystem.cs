@@ -450,6 +450,14 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         UpdateChemicals(soln);
     }
 
+    // Funky start - burn flammable reagents out of a solution for reagent fires
+    public void BurnFlammableReagentsFunky(Entity<SolutionComponent> soln, float fraction)
+    {
+        soln.Comp.Solution.BurnFlammableReagentsFunky(fraction, PrototypeManager);
+        UpdateChemicals(soln);
+    }
+    // Funky end
+
     /// <summary>
     ///     Sets the capacity (maximum volume) of a solution to a new value.
     /// </summary>

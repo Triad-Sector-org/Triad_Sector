@@ -124,6 +124,7 @@
       Heat:
         collection:
           MeatLaserImpact
+  - type: FootprintOwner # Funky change
   - type: Reactive
     groups:
       Flammable: [ Touch ]

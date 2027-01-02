@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server._Funkystation.ReagentFires.Systems; // Funky
 using Content.Server.Chemistry.TileReactions;
 using Content.Server.DoAfter;
 using Content.Server.Fluids.Components;
@@ -23,6 +24,10 @@ using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Slippery;
+using Content.Shared.Inventory; // Funky
+using Content.Shared._Funkystation.Fluids; // Funky
+using Content.Shared._Funkystation.Footprints; // Funky
+using Content.Shared._Funkystation.WallStains; // Funky Wall Stains
 using Content.Shared.StepTrigger.Components;
 using Content.Shared.StepTrigger.Systems;
 using Robust.Server.Audio;
@@ -59,6 +64,8 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
     [Dependency] private TileFrictionController _tile = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private InventorySystem _inventory = default!; // Funky
+    [Dependency] private ReagentFireSystem _fireSystem = default!; // Funky
 
     private static readonly ProtoId<ReagentPrototype> Blood = "Blood";
 
@@ -93,7 +100,42 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         SubscribeLocalEvent<EvaporationComponent, MapInitEvent>(OnEvaporationMapInit);
 
+        SubscribeLocalEvent<InventoryComponent, MoveEvent>(OnStepInPuddle); // Funky - stepping into a puddle soaks your shoes
+
         InitializeTransfers();
+    }
+
+    // Funky - clothing stains: moving onto a new tile with a puddle puts up to 1u of it on your shoes
+    private void OnStepInPuddle(Entity<InventoryComponent> ent, ref MoveEvent args)
+    {
+        var gridUid = args.NewPosition.GetGridUid(EntityManager);
+        if (!gridUid.HasValue || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return;
+
+        if (args.OldPosition.GetGridUid(EntityManager) != gridUid ||
+            _map.CoordinatesToTile(gridUid.Value, grid, args.OldPosition) == _map.CoordinatesToTile(gridUid.Value, grid, args.NewPosition))
+            return;
+
+        var tile = _map.GetTileRef(gridUid.Value, grid, args.NewPosition);
+
+        if (!TryGetPuddle(tile, out var puddleUid) || !_puddleQuery.TryGetComponent(puddleUid, out var puddleComp))
+            return;
+
+        if (!_solutionContainerSystem.ResolveSolution(puddleUid, puddleComp.SolutionName, ref puddleComp.Solution, out var solution))
+            return;
+
+        if (solution.Volume <= FixedPoint2.Zero)
+            return;
+
+        var transferAmount = FixedPoint2.Min(FixedPoint2.New(1), solution.Volume);
+        var splitSol = _solutionContainerSystem.SplitSolution(puddleComp.Solution.Value, transferAmount);
+
+        if (_inventory.TryGetSlotEntity(ent.Owner, "shoes", out var shoes))
+        {
+            var spilledEvent = new SpilledOnEvent(puddleUid, splitSol);
+            var relayedEvent = new InventoryRelayedEvent<SpilledOnEvent>(spilledEvent);
+            RaiseLocalEvent(shoes.Value, relayedEvent);
+        }
     }
 
     // Mono - logic substantially modified
@@ -258,6 +300,17 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         // Take 15% of the puddle solution
         var splitSol = _solutionContainerSystem.SplitSolution(entity.Comp.Solution.Value, solution.Volume * 0.15f);
         _reactive.DoEntityReaction(args.Slipped, splitSol, ReactionMethod.Touch);
+
+        // Funky - clothing stains: slipping in a puddle stains your clothes
+        if (splitSol.Volume > 0)
+        {
+            var stainEv = new SpilledOnEvent(entity.Owner, splitSol.Clone());
+            RaiseLocalEvent(args.Slipped, stainEv);
+
+            // Funky Wall Stains - and splashes nearby walls
+            var splashEv = new SplashOnWallEvent(Transform(entity.Owner).Coordinates, splitSol); // Triad - no clone, stains take from the splash
+            RaiseLocalEvent(ref splashEv);
+        }
     }
 
     /// <inheritdoc/>
@@ -282,6 +335,11 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         base.OnSolutionUpdate(entity, ref args);
 
+        // Funky edit - light, feed or put out the puddle's reagent fire when its contents change
+        if (_solutionContainerSystem.ResolveSolution(entity.Owner, entity.Comp.SolutionName, ref entity.Comp.Solution))
+            _fireSystem.UpdateFire(entity);
+        // Funky edit end
+
         if (args.Solution.Volume <= 0)
         {
             _deletionQueue.Add(entity);
@@ -291,7 +349,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         _deletionQueue.Remove(entity);
         UpdateFlammability((entity.Owner, entity.Comp), args.Solution);
         UpdateSlip((entity, entity.Comp), args.Solution);
-        UpdateSlow(entity, args.Solution);
+        UpdateSlow(entity, args.Solution, entity.Comp); // Funky - pass the puddle so footprints can skip slowing people down
         UpdateEvaporation(entity, args.Solution);
     }
     private void UpdateFlammability(Entity<PuddleComponent?> entity, Solution? solution)
@@ -303,7 +361,10 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         }
 
         var flammability = solution.GetSolutionFlammability(_prototypeManager);
-        _atmos.SetPuddleFlammabilityAtTile(entity.Owner, flammability);
+        // Triad - Funky gives water, CO2, frezon and ice negative flammability. Atmos hotspots take this to a
+        // fractional power (Math.Pow(x, 1.2)), which is NaN for negatives and poisons the fire's temperature.
+        // Negative values still put out reagent fires through the Funky fire systems, which read the solution itself.
+        _atmos.SetPuddleFlammabilityAtTile(entity.Owner, Math.Max(0, flammability));
 
     }
 
@@ -395,8 +456,15 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         Dirty(entity, slipComp);
     }
 
-    private void UpdateSlow(EntityUid uid, Solution solution)
+    private void UpdateSlow(EntityUid uid, Solution solution, PuddleComponent puddle) // Funky - puddle param
     {
+        // Funky - footprints are puddles that don't slow you down
+        if (!puddle.AffectsMovement)
+        {
+            RemComp<SpeedModifierContactsComponent>(uid);
+            return;
+        }
+
         var maxViscosity = 0f;
         foreach (var (reagent, _) in solution.Contents)
         {
@@ -557,6 +625,10 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
             targets.Add(owner);
             _reactive.DoEntityReaction(owner, splitSolution, ReactionMethod.Touch);
+
+            if (splitSolution.Volume > 0) // Funky - clothing stains: whoever gets splashed is stained
+                RaiseLocalEvent(owner, new SpilledOnEvent(uid, splitSolution.Clone()));
+
             _popups.PopupEntity(
                 Loc.GetString("spill-land-spilled-on-other", ("spillable", uid),
                     ("target", Identity.Entity(owner, EntityManager))), owner, PopupType.SmallCaution);
@@ -564,6 +636,10 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         _color.RaiseEffect(solution.GetColor(_prototypeManager), targets,
             Filter.Pvs(uid, entityManager: EntityManager));
+
+        // Funky Wall Stains - splashes also stain nearby walls
+        var splashEv = new SplashOnWallEvent(coordinates, solution); // Triad - no clone, what stains the walls does not also puddle
+        RaiseLocalEvent(ref splashEv);
 
         return TrySpillAt(coordinates, solution, out puddleUid, sound);
     }
@@ -644,6 +720,7 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         var anchored = _map.GetAnchoredEntities(gridId, mapGrid, tileRef.GridIndices);
         var puddleQuery = GetEntityQuery<PuddleComponent>();
         var sparklesQuery = GetEntityQuery<EvaporationSparkleComponent>();
+        var footprintQuery = GetEntityQuery<FootprintComponent>(); // Funky - footprints don't count as puddles to spill into
 
         while (anchored.MoveNext(out var ent))
         {
@@ -655,6 +732,9 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             }
 
             if (!puddleQuery.TryGetComponent(ent, out var puddle))
+                continue;
+
+            if (footprintQuery.HasComponent(ent.Value)) // Funky
                 continue;
 
             if (TryAddSolution(ent.Value, solution, sound, puddleComponent: puddle))
@@ -691,10 +771,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         var anc = _map.GetAnchoredEntities(tile.GridUid, grid, tile.GridIndices);
         var puddleQuery = GetEntityQuery<PuddleComponent>();
+        var footprintQuery = GetEntityQuery<FootprintComponent>(); // Funky - footprints don't count as the tile's puddle
 
         while (anc.MoveNext(out var ent))
         {
             if (!puddleQuery.HasComponent(ent.Value))
+                continue;
+
+            if (footprintQuery.HasComponent(ent.Value)) // Funky
                 continue;
 
             puddleUid = ent.Value;
