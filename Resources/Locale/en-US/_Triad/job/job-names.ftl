@@ -15,5 +15,8 @@ job-name-plant-technician = District Technician
 job-name-tfa-high-command = High Command Official
 job-name-tfa-high-command-intern = High Command Intern
 
+# Medical
+job-name-md-medic = Emergency Responder
+
 # Civilian
 job-name-contractor = Spacer
