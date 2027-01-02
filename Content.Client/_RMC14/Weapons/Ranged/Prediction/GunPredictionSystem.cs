@@ -1,15 +1,18 @@
-using System.Linq;
+using System.Numerics;
 using Content.Client.Projectiles;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
+using Content.Shared._Emberfall.Weapons.Ranged;
+using Content.Shared.Damage;
+using Content.Shared.Fluids.Components;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Client.GameObjects;
 using Robust.Client.Physics;
 using Robust.Client.Player;
-using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
-using Robust.Shared.Player;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
@@ -19,8 +22,8 @@ namespace Content.Client._RMC14.Weapons.Ranged.Prediction;
 
 public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 {
+    public const string ProjectileFixture = "projectile";
     [Dependency] private SharedGunSystem _gun = default!;
-    [Dependency] private Robust.Client.Physics.PhysicsSystem _physics = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ProjectileSystem _projectile = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -96,6 +99,10 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 
     private void OnClientProjectileStartCollide(Entity<PredictedProjectileClientComponent> ent, ref StartCollideEvent args)
     {
+        //TODO RMC14 Remove this once predicted contact events are buffered in RobustToolbox
+        if (_timing.ApplyingState)
+            return;
+
         if (ent.Comp.Hit)
             return;
 
@@ -105,13 +112,63 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
             return;
         }
 
+        if (args.OurFixtureId != ProjectileFixture || !args.OtherFixture.Hard ||
+            projectile.ProjectileSpent || projectile is { Weapon: null, OnlyCollideWhenShot: true })
+            return;
+
+        // Skip collision with shooter and weapon if IgnoreShooter is true, matching SharedProjectileSystem.PreventCollision behavior
+        if (projectile.IgnoreShooter && (args.OtherEntity == projectile.Shooter || args.OtherEntity == projectile.Weapon))
+            return;
+
+        // Skip puddles - they should never be hit by projectiles
+        if (HasComp<PuddleComponent>(args.OtherEntity))
+            return;
+
+        if (!HasComp<PhysicsComponent>(args.OtherEntity))
+            return;
+
+        var isAnchored = TryComp<TransformComponent>(args.OtherEntity, out var contactXform) && contactXform.Anchored;
+
+        // Only hit non-anchored entities if they can be damaged or are mobs
+        if (!isAnchored &&
+            !HasComp<DamageableComponent>(args.OtherEntity) &&
+            !HasComp<MobStateComponent>(args.OtherEntity))
+        {
+            return;
+        }
+
+        // For anchored entities (walls, fixtures), only collide if they're in the direction of travel
+        if (isAnchored && physics.LinearVelocity.LengthSquared() > 0.01f)
+        {
+            var projectileMapCoords = _transform.GetMapCoordinates(ent);
+            var contactMapCoords = _transform.GetMapCoordinates(args.OtherEntity);
+            var toContact = contactMapCoords.Position - projectileMapCoords.Position;
+            var dot = Vector2.Dot(toContact.Normalized(), physics.LinearVelocity.Normalized());
+
+            if (dot < 0.3f)
+                return;
+        }
+
         var netEnt = GetNetEntity(args.OtherEntity);
         var pos = _transform.GetMapCoordinates(args.OtherEntity);
         var hit = new HashSet<(NetEntity, MapCoordinates)> { (netEnt, pos) };
-        var ev = new PredictedProjectileHitEvent(ent.Owner.Id, hit);
-        RaiseNetworkEvent(ev);
+        ReportHit((ent.Owner, ent.Comp, projectile, physics), hit, args.OtherEntity);
+    }
 
-        _projectile.ProjectileCollide((ent, projectile, physics), args.OtherEntity, null, true);
+    // Triad: one hit per predicted projectile, then it is spent like the server's
+    private void ReportHit(
+        Entity<PredictedProjectileClientComponent, ProjectileComponent, PhysicsComponent> ent,
+        HashSet<(NetEntity, MapCoordinates)> hit,
+        EntityUid target)
+    {
+        var (uid, predicted, projectile, physics) = ent;
+        RaiseNetworkEvent(new PredictedProjectileHitEvent(uid.Id, hit));
+        predicted.Hit = true;
+        _projectile.ProjectileCollide((ent, projectile, physics), target);
+
+        projectile.ProjectileSpent = true;
+        if (projectile.DeleteOnCollide && IsClientSide(uid))
+            QueueDel(uid);
     }
 
     private void OnServerProjectileStartup(Entity<PredictedProjectileServerComponent> ent, ref ComponentStartup args)
@@ -119,11 +176,13 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         if (!GunPrediction)
             return;
 
-        // Keep the server's projectile visible for the shooter so they can see it
-        // Impact effects will be handled on the server side
-        if (ent.Comp.ClientEnt == _player.LocalEntity && _spriteQuery.TryComp(ent, out var sprite))
+        // The shooter already sees their own predicted copy
+        if (ent.Comp.ClientEnt == _player.LocalEntity &&
+            !_ignorePredictionHideQuery.HasComp(ent) &&
+            _spriteQuery.TryComp(ent, out var sprite))
         {
-            _sprite.SetVisible((ent.Owner, sprite), true);
+            _sprite.SetVisible((ent.Owner, sprite), false);
+            RemComp<TracerComponent>(ent);
         }
     }
 
@@ -134,38 +193,98 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         if (!_timing.IsFirstTimePredicted)
             return;
 
-        // Ensure server projectiles are visible for the shooter
         var serverProjectiles = EntityQueryEnumerator<PredictedProjectileServerComponent, SpriteComponent>();
         while (serverProjectiles.MoveNext(out var uid, out var serverProjectile, out var sprite))
         {
-            if (serverProjectile.ClientEnt == _player.LocalEntity && !sprite.Visible)
-                _sprite.SetVisible((uid, sprite), true);
+            if (GunPrediction &&
+                serverProjectile.ClientEnt == _player.LocalEntity &&
+                sprite.Visible &&
+                !_ignorePredictionHideQuery.HasComp(uid))
+            {
+                _sprite.SetVisible((uid, sprite), false);
+            }
         }
 
         // TODO gun prediction remove this once the client reliably detects collisions
         var projectiles = EntityQueryEnumerator<PredictedProjectileClientComponent, ProjectileComponent, PhysicsComponent>();
         while (projectiles.MoveNext(out var uid, out var predicted, out var projectile, out var physics))
         {
-            if (predicted.Hit)
+            if (predicted.Hit || projectile.ProjectileSpent)
                 continue;
 
-            var contacts = _physics.GetContactingEntities(uid, physics, true);
-            if (contacts.Count == 0)
+            // Only the projectile fixture counts, not the fly-by sensor
+            if (!TryComp<FixturesComponent>(uid, out var fixtures) ||
+                !fixtures.Fixtures.TryGetValue(ProjectileFixture, out var projectileFixture) ||
+                projectileFixture.Contacts.Count == 0)
+            {
+                continue;
+            }
+
+            var projectileMask = projectileFixture.CollisionMask;
+            var projectileMapCoords = _transform.GetMapCoordinates(uid);
+            var projectileVelocity = physics.LinearVelocity;
+            var hasVelocity = projectileVelocity.LengthSquared() > 0.01f;
+
+            // Filter contacts - matching server-side logic from SharedProjectileSystem.OnStartCollide
+            var filteredContacts = new List<EntityUid>();
+            foreach (var contactInfo in projectileFixture.Contacts.Values)
+            {
+                var contact = contactInfo.EntityA == uid ? contactInfo.EntityB : contactInfo.EntityA;
+                if (filteredContacts.Contains(contact))
+                    continue;
+
+                // Skip shooter and weapon to prevent immediate collision at spawn point
+                if (projectile.IgnoreShooter && (contact == projectile.Shooter || contact == projectile.Weapon))
+                    continue;
+
+                // Skip puddles - they should never be hit by projectiles
+                if (HasComp<PuddleComponent>(contact))
+                    continue;
+
+                if (!HasComp<PhysicsComponent>(contact))
+                    continue;
+
+                var isAnchored = TryComp<TransformComponent>(contact, out var contactXform) && contactXform.Anchored;
+
+                // The touched fixture must be hard and its layer must overlap the projectile's mask
+                var (_, otherFixture) = contactInfo.OtherFixture(uid);
+                if (!otherFixture.Hard || (otherFixture.CollisionLayer & projectileMask) == 0)
+                    continue;
+
+                // Only hit non-anchored entities if they can be damaged or are mobs
+                if (!isAnchored &&
+                    !HasComp<DamageableComponent>(contact) &&
+                    !HasComp<MobStateComponent>(contact))
+                {
+                    continue;
+                }
+
+                // For anchored entities (walls, fixtures), only collide if they're in the direction of travel
+                if (hasVelocity && isAnchored)
+                {
+                    var contactMapCoords = _transform.GetMapCoordinates(contact);
+                    var toContact = contactMapCoords.Position - projectileMapCoords.Position;
+                    var dot = Vector2.Dot(toContact.Normalized(), projectileVelocity.Normalized());
+
+                    if (dot < 0.3f)
+                        continue;
+                }
+
+                filteredContacts.Add(contact);
+            }
+
+            if (filteredContacts.Count == 0)
                 continue;
 
             var hit = new HashSet<(NetEntity, MapCoordinates)>();
-            foreach (var contact in contacts)
+            foreach (var contact in filteredContacts)
             {
                 var netEnt = GetNetEntity(contact);
                 var pos = _transform.GetMapCoordinates(contact);
                 hit.Add((netEnt, pos));
             }
 
-            var ev = new PredictedProjectileHitEvent(uid.Id, hit);
-            RaiseNetworkEvent(ev);
-
-            // Impact effects will be handled on the server side
-            _projectile.ProjectileCollide((uid, projectile, physics), contacts.First(), null, true);
+            ReportHit((uid, predicted, projectile, physics), hit, filteredContacts[0]);
         }
 
         var predictedQuery = EntityQueryEnumerator<PredictedProjectileHitComponent, SpriteComponent, TransformComponent>();
@@ -193,4 +312,3 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         }
     }
 }
-
