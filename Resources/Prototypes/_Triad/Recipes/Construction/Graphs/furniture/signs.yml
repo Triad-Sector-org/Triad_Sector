@@ -1,0 +1,25 @@
+- type: constructionGraph
+  id: TriadSign
+  start: start
+  graph:
+    - node: start
+      actions:
+        - !type:DestroyEntity {}
+      edges:
+        - to: conspiracyboard
+          steps:
+            - material: WoodPlank
+              amount: 5
+              doAfter: 2
+
+    - node: conspiracyboard
+      entity: SignConspiracyBoard
+      edges:
+        - to: start
+          completed:
+            - !type:SpawnPrototype
+              prototype: MaterialWoodPlank
+              amount: 5
+          steps:
+            - tool: Prying
+              doAfter: 3
